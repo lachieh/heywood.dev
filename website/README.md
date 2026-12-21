@@ -172,8 +172,13 @@ export function Label({
 Run `mise exec -- vp run website#build:pages` from the workspace root. This fetches the
 Doom package, sets `VITE_API_ORIGIN=https://api.heywood.dev` and renders the public
 routes, RSS and sitemap. Upload only `website/.output/public` to Cloudflare Pages.
-The homepage loads current readings after hydration. The API and [inbox](../inbox/README.md)
-each allow browser requests from `https://heywood.dev`. Test those features there.
+The build prerenders the readings the API returns at build time, and builds without them if the
+API is unreachable. After hydration the homepage refreshes readings more than a minute old, then
+every minute while visible. If a refresh fails and the readings are more than 15 minutes old,
+the homepage shows when they were taken. The API
+and [inbox](../inbox/README.md) each allow browser requests from `https://heywood.dev`. The API
+accepts any header the site asks to send, so telemetry changes cannot block its requests. Test
+those features there.
 A preview domain can verify static rendering but cannot access private conversations.
 
 The [Portfolio workflow](../.github/workflows/portfolio.yml) produces the
@@ -182,8 +187,10 @@ only from CI: when the [CI workflow](../.github/workflows/ci.yml) passes on `mai
 [Deploy workflow](../.github/workflows/deploy.yml) uploads that commit's `heywood-pages`
 artifact to the `heywood-dev` Pages project. It reads the Pages token,
 `op://project-heywood.dev/cloudflare-pages-deploy/credential`, with the repository's
-`OP_SERVICE_ACCOUNT_TOKEN` secret. Do not deploy from a local machine. To redeploy a commit,
-rerun its Deploy run.
+`OP_SERVICE_ACCOUNT_TOKEN` secret. Before uploading, it checks that `api.heywood.dev` accepts
+any header the site asks to send. If the API rejects one, the deploy stops: roll out the API
+image from that commit, then rerun the Deploy run. An unreachable API only warns. Do not deploy from a local machine. To redeploy a
+commit, rerun its Deploy run.
 
 Vercel is no longer used (since 2026-12-12), so ignore any Vercel check on a pull request.
 The standard `website#build` and local development server still serve their own APIs.

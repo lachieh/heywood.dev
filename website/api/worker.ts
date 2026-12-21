@@ -39,7 +39,12 @@ async function serve(request: Request, env: Env) {
   if (origin) headers.set("access-control-allow-origin", site);
   if (request.method === "OPTIONS") {
     headers.set("access-control-allow-methods", method);
-    headers.set("access-control-allow-headers", allowedHeaders);
+    // Pages deploys before this container, so a header the site starts sending must not block
+    // its requests. Only the site's origin reaches this point.
+    headers.set(
+      "access-control-allow-headers",
+      request.headers.get("access-control-request-headers") ?? allowedHeaders,
+    );
     return new Response(null, { status: 204, headers });
   }
   if (request.method !== method) return new Response(null, { status: 405, headers });

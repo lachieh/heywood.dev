@@ -63,6 +63,18 @@ it("serves the Pages app, persists private status and keeps personal SMS out of 
       expect(preflight.headers.get("access-control-allow-headers")).toContain(header);
     }
     expect(preflight.headers.get("access-control-allow-origin")).toBe(origin);
+    // A header a newer site build sends must not fail the preflight against an older API.
+    const newer = await request("/api/stats", {
+      method: "OPTIONS",
+      headers: {
+        origin,
+        "access-control-request-method": "GET",
+        "access-control-request-headers": "baggage,traceparent,x-future-telemetry",
+      },
+    });
+    expect(newer.headers.get("access-control-allow-headers")).toBe(
+      "baggage,traceparent,x-future-telemetry",
+    );
     expect((await post("/api/sms", { contactId: "lachlan", text: "Hi" })).status).toBe(400);
     expect(
       await (await post("/api/sms", { contactId: "recruiter-rachel", text: "Hi" })).json(),
