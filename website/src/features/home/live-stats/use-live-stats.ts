@@ -4,6 +4,7 @@ import { batteryBars } from "./battery";
 import { getLiveStats, type LiveStats } from "./functions";
 
 const MINUTE = 60_000;
+const STALE_AFTER = 15 * MINUTE;
 
 function retainReadings(previous: LiveStats, next: LiveStats): LiveStats {
   const place = next.place ?? previous.place;
@@ -21,19 +22,26 @@ function retainReadings(previous: LiveStats, next: LiveStats): LiveStats {
 
 export function useLiveStats(initial: LiveStats | null) {
   const [stats, setStats] = useState(initial);
+  // Set when a refresh fails and the readings on screen are too old to pass as live.
+  const [stale, setStale] = useState(false);
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval> | undefined;
     let pending = false;
     let active = true;
+    let readAt = initial?.readAt;
     async function update() {
       if (document.hidden || pending) return;
       pending = true;
       try {
         const next = await getLiveStats();
-        if (active) setStats((previous) => (previous ? retainReadings(previous, next) : next));
+        if (!active) return;
+        readAt = next.readAt;
+        setStats((previous) => (previous ? retainReadings(previous, next) : next));
+        setStale(false);
       } catch {
-        // A failed refresh leaves the currently visible readings in place.
+        // A failed refresh leaves the currently visible readings in place, dated once they are old.
+        if (active && readAt) setStale(Date.now() - Date.parse(readAt) >= STALE_AFTER);
       } finally {
         pending = false;
       }
@@ -47,7 +55,8 @@ export function useLiveStats(initial: LiveStats | null) {
       void update();
     }
     schedule();
-    if (!initial) void update();
+    // A prerendered snapshot can be days old, so only readings from the last minute wait.
+    if (!initial || Date.now() - Date.parse(initial.readAt) >= MINUTE) void update();
     document.addEventListener("visibilitychange", visibilityChanged);
     return () => {
       active = false;
@@ -62,5 +71,5 @@ export function useLiveStats(initial: LiveStats | null) {
     if (level !== undefined) setHomeBattery(batteryBars(level));
   }, [level]);
 
-  return stats;
+  return { stats, stale };
 }

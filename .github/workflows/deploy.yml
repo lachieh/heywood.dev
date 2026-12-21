@@ -35,6 +35,24 @@ jobs:
           gh run watch "$run" -R "$GITHUB_REPOSITORY" --exit-status > /dev/null
           echo "RUN_ID=$run" >> "$GITHUB_ENV"
       - run: gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" --name heywood-pages --dir public
+      # The homepage reads its live stats from the homelab API, which rolls out separately. A
+      # reachable API must accept any header the site asks to send (telemetry adds them), or every
+      # browser request fails. An unreachable API only warns: the build carries its last readings.
+      - name: Check the API accepts the site's requests
+        run: |
+          requested="traceparent,x-deploy-probe"
+          if ! response="$(curl -fsS -m 20 -o /dev/null -D - -X OPTIONS https://api.heywood.dev/api/stats \
+            -H "Origin: https://heywood.dev" -H "Access-Control-Request-Method: GET" \
+            -H "Access-Control-Request-Headers: $requested")"; then
+            echo "::warning::api.heywood.dev is unreachable, so the homepage shows the readings from this build."
+            exit 0
+          fi
+          allowed="$(printf '%s' "$response" | tr -d '\r' |
+            grep -i '^access-control-allow-headers:' | cut -d' ' -f2-)" || true
+          if [ "$allowed" != "$requested" ]; then
+            echo "::error::api.heywood.dev allows '$allowed'. Roll out the API image from this commit, then rerun this deploy."
+            exit 1
+          fi
       - uses: 1password/load-secrets-action@v2
         with:
           export-env: true
