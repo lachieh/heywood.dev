@@ -1,22 +1,64 @@
 import mdx from "@mdx-js/rollup";
 import rehypeShiki from "@shikijs/rehype";
+import { globSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
-import type { Plugin } from "vite-plus";
+import { normalizePath, type Plugin } from "vite-plus";
 import { CATALOGUE_CODE_THEME } from "./code-theme.ts";
-import { postHeadings, proseWords, splitFrontmatter } from "../frontmatter.ts";
+import {
+  parseFrontmatter,
+  postHeadings,
+  proseWords,
+  slugOfFile,
+  splitFrontmatter,
+} from "../frontmatter.ts";
 import { remarkLinkPreviews } from "./link-previews.ts";
 import { remarkAlerts } from "./remark-alerts.ts";
 import { remarkHeadingIds } from "./remark-heading-ids.ts";
 
 const FRONTMATTER_QUERY = "?frontmatter";
+const POSTS = "src/posts/*/post.mdx";
+const METADATA = "virtual:post-frontmatter";
+const BODIES = "virtual:post-bodies";
 
-export function writingFrontmatter(): Plugin {
+function publishedFiles(root: string): string[] {
+  return globSync(POSTS, { cwd: root })
+    .sort()
+    .flatMap((file) => {
+      const { block } = splitFrontmatter(readFileSync(join(root, file), "utf8"));
+      if (parseFrontmatter(block, file).draft) return [];
+      // A slug used as a literal glob must not contain pattern characters.
+      const path = normalizePath(file);
+      slugOfFile(path);
+      return [`/${path}`];
+    });
+}
+
+/** Both imports use the same paths. Only the reading route needs the compiled bodies. */
+export function writingPosts(): Plugin {
+  let files: string | string[];
   return {
-    name: "heywood.dev:writing-frontmatter",
+    name: "heywood.dev:writing-posts",
     enforce: "pre",
+    configResolved({ command, root }) {
+      // Keep Vite's glob watching new posts in dev. Build only the published module graph.
+      files = command === "serve" ? `/${POSTS}` : publishedFiles(root);
+    },
+    resolveId(id) {
+      return id === METADATA || id === BODIES ? `\0${id}` : null;
+    },
     async load(id) {
+      if (id === `\0${METADATA}` || id === `\0${BODIES}`) {
+        if (files.length === 0) return "export default {};";
+        const options = {
+          import: "default",
+          eager: true,
+          ...(id === `\0${METADATA}` ? { query: FRONTMATTER_QUERY } : {}),
+        };
+        return `export default import.meta.glob(${JSON.stringify(files)}, ${JSON.stringify(options)});`;
+      }
       if (!id.endsWith(`.mdx${FRONTMATTER_QUERY}`)) return null;
       const file = id.slice(0, -FRONTMATTER_QUERY.length);
       this.addWatchFile(file);

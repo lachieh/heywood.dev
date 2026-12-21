@@ -5,9 +5,15 @@ import { WRITING } from "./content";
 import { postHead } from "../seo/site";
 import { SITEMAP_PATHS } from "../seo/sitemap-paths";
 import { renderFeed } from "./feed";
-import { parseFrontmatter, proseWords, readingMinutes, splitFrontmatter } from "./frontmatter";
+import {
+  parseFrontmatter,
+  proseWords,
+  readingMinutes,
+  slugOfFile,
+  splitFrontmatter,
+} from "./frontmatter";
 import { formatDate } from "../sections/date";
-import { POSTS, postsFrom, slugOfFile } from "./posts";
+import { POSTS, postsFrom } from "./posts";
 
 const block = (lines: string[]) => lines.join("\n");
 const VALID = block([

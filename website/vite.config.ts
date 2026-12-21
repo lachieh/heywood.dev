@@ -11,7 +11,7 @@ import {
 import { staticPages } from "./src/features/seo/build/pages.ts";
 import { localGamePackages } from "./src/features/phone/build/local-games.ts";
 import { contributionHistory } from "./src/posts/how-i-built-a-nokia-3310/contributions/build.ts";
-import { writingFrontmatter, writingMdx } from "./src/features/writing/build/mdx-plugins.ts";
+import { writingPosts, writingMdx } from "./src/features/writing/build/mdx-plugins.ts";
 
 const config = defineConfig(async ({ command, isPreview }) => {
   const manifest = fileURLToPath(new URL("package.json", import.meta.url));
@@ -101,7 +101,7 @@ const config = defineConfig(async ({ command, isPreview }) => {
           build: "vp run @heywood.dev/nokia-doom#fetch, or #build with zig",
         },
       ]),
-      writingFrontmatter(),
+      writingPosts(),
       writingMdx({
         cacheFile: fileURLToPath(
           new URL("src/features/writing/build/link-previews.json", import.meta.url),
