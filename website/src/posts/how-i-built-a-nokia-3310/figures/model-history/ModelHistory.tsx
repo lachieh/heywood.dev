@@ -19,16 +19,8 @@ import { hasWebGL } from "../../../../features/phone/webgl";
 import { FullWidthViewport } from "@heywood.dev/ui/layout/FullWidthViewport";
 import { MODEL_VERSIONS, type ModelVersion } from "./model-history";
 import { POSTER_ASPECT } from "./poster-sizes";
+import { Loader } from "./Loader";
 import { Figure } from "@heywood.dev/ui/figures/Figure";
-
-// The loader's line: a square inset from the loader's edge, open at the top so it has two ends.
-const LOADER_SIZE = 48;
-const LOADER_TRACK = "M 24 8.5 H 39.5 V 39.5 H 8.5 V 8.5 H 20.5";
-const LOADER_PERIOD = "1.4s";
-
-const draw = stylex.keyframes({ from: { strokeDashoffset: 1 }, to: { strokeDashoffset: 0 } });
-const ride = stylex.keyframes({ from: { offsetDistance: "0%" }, to: { offsetDistance: "100%" } });
-const appear = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } });
 
 const styles = stylex.create({
   // The figure pins for a run of scrolling; the ruler travels under the here mark.
@@ -83,50 +75,6 @@ const styles = stylex.create({
     display: "block",
     width: "100%",
     height: "100%",
-  },
-  // Over the still while its version's model loads: the line draws on behind the green square
-  // and takes itself back as the square returns, end to end. Still under reduced motion.
-  loader: {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    width: LOADER_SIZE,
-    height: LOADER_SIZE,
-    marginTop: LOADER_SIZE / -2,
-    marginLeft: LOADER_SIZE / -2,
-    backgroundColor: color.paper,
-    pointerEvents: "none",
-    animationName: { default: appear, "@media (prefers-reduced-motion: reduce)": "none" },
-    animationDuration: "200ms",
-    animationTimingFunction: "ease-out",
-  },
-  loaderLine: {
-    fill: "none",
-    stroke: color.ink,
-    strokeWidth: 1,
-    strokeDasharray: 1,
-    strokeDashoffset: 0,
-    animationName: { default: draw, "@media (prefers-reduced-motion: reduce)": "none" },
-    animationDuration: LOADER_PERIOD,
-    animationTimingFunction: "ease-in-out",
-    animationIterationCount: "infinite",
-    animationDirection: "alternate",
-  },
-  loaderSquare: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    width: 3,
-    height: 3,
-    backgroundColor: color.signal,
-    offsetPath: `path("${LOADER_TRACK}")`,
-    offsetRotate: "0deg",
-    offsetDistance: "0%",
-    animationName: { default: ride, "@media (prefers-reduced-motion: reduce)": "none" },
-    animationDuration: LOADER_PERIOD,
-    animationTimingFunction: "ease-in-out",
-    animationIterationCount: "infinite",
-    animationDirection: "alternate",
   },
   // The inline few pixels, blurred, until the poster itself has loaded over them.
   placeholder: { filter: "blur(12px)", transform: "scale(1.05)" },
@@ -491,17 +439,6 @@ function Poster({
           />
         </picture>
       </div>
-    </div>
-  );
-}
-
-function Loader() {
-  return (
-    <div {...stylex.props(styles.loader)} aria-hidden="true">
-      <svg width={LOADER_SIZE} height={LOADER_SIZE} viewBox={`0 0 ${LOADER_SIZE} ${LOADER_SIZE}`}>
-        <path {...stylex.props(styles.loaderLine)} d={LOADER_TRACK} pathLength={1} />
-      </svg>
-      <span {...stylex.props(styles.loaderSquare)} />
     </div>
   );
 }
