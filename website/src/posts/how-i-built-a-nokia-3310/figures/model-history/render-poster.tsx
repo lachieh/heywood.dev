@@ -1,19 +1,16 @@
-// Runs in a browser on the dev server, driven by render-posters.ts: one version's still, drawn by the
-// stage's own studio, model and camera, then flattened onto the page's paper.
 import * as stylex from "@stylexjs/stylex";
 import { color } from "@heywood.dev/ui/tokens/color.stylex";
 import { createRoot, extend } from "@react-three/fiber";
 import { Suspense, useEffect } from "react";
 import { AmbientLight, DirectionalLight, Group } from "three";
-import { MODEL_VERSIONS } from "./model-history";
+import { VERSIONS } from "./versions";
 import { CAMERA, Model, Studio } from "./ModelStage";
-import { POSTER_FORMATS, posterHeight } from "./poster-sizes";
+import { POSTER_FORMATS, posterHeight, type PosterFormat } from "./poster-sizes";
 
 // <Canvas> registers three's classes for JSX itself; a bare root needs the studio's and model's.
 extend({ AmbientLight, DirectionalLight, Group });
 
-/** Every version, for the script to ask after. */
-export const VERSION_IDS = MODEL_VERSIONS.map((version) => version.id);
+export const VERSION_IDS = VERSIONS.map((version) => version.id);
 
 const styles = stylex.create({ paper: { backgroundColor: color.paper } });
 
@@ -33,18 +30,18 @@ function Drawn({ onDrawn }: { onDrawn: () => void }) {
 }
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+const afterModelDrawn = async () => {
+  await nextFrame();
+  await nextFrame();
+};
 
-/**
- * Draws a version's poster `width` pixels wide and returns it as a data URL, scaled down to
- * `outputWidth` when that is given.
- */
 export async function renderPoster(
   id: string,
   width: number,
-  extension: (typeof POSTER_FORMATS)[number]["extension"],
+  extension: PosterFormat["extension"],
   outputWidth = width,
 ): Promise<string> {
-  const version = MODEL_VERSIONS.find((each) => each.id === id);
+  const version = VERSIONS.find((each) => each.id === id);
   const format = POSTER_FORMATS.find((each) => each.extension === extension);
   if (version === undefined || format === undefined)
     throw new Error(`No poster ${id}.${extension}`);
@@ -69,9 +66,7 @@ export async function renderPoster(
         </Suspense>,
       );
     });
-    // The first frame after the model mounts is the one with it in.
-    await nextFrame();
-    await nextFrame();
+    await afterModelDrawn();
     const flat = document.createElement("canvas");
     flat.width = outputWidth;
     flat.height = posterHeight(outputWidth);

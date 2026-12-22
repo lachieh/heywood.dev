@@ -2,7 +2,13 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
 import { MODEL_VERSIONS } from "./model-history";
-import { POSTER_FORMATS, POSTER_WIDTHS, lqipFile, posterFile } from "./poster-sizes";
+import {
+  POSTER_FORMATS,
+  POSTER_SOURCE_FORMATS,
+  POSTER_WIDTHS,
+  lqipFile,
+  posterFile,
+} from "./poster-sizes";
 
 const fileOf = (url: string) => fileURLToPath(new URL(`../../../../..${url}`, import.meta.url));
 
@@ -16,7 +22,7 @@ describe("ModelHistory's versions", () => {
     expect(new Set(MODEL_VERSIONS.map((version) => version.id)).size).toBe(MODEL_VERSIONS.length);
   });
 
-  it("each has every poster, and a placeholder inline, rendered by website#posters", () => {
+  it("each has every poster from `vp run website#posters`, and nothing else in posters/", () => {
     const expected = MODEL_VERSIONS.flatMap((version) => [
       lqipFile(version.id),
       ...POSTER_FORMATS.flatMap((format) =>
@@ -26,10 +32,12 @@ describe("ModelHistory's versions", () => {
     const posters = fileURLToPath(new URL("posters/", import.meta.url));
     expect(readdirSync(posters).sort()).toEqual(expected.sort());
     for (const version of MODEL_VERSIONS) {
-      const { sources, placeholder } = version.poster;
-      expect(sources.map((source) => source.type)).toEqual(POSTER_FORMATS.map((f) => f.type));
-      for (const source of sources) {
-        expect(source.srcSet.split(", ").map((each) => each.split(" ")[1])).toEqual(
+      const { sources, fallback, placeholder } = version.poster;
+      expect(sources.map((source) => source.type)).toEqual(
+        POSTER_SOURCE_FORMATS.map((format) => format.type),
+      );
+      for (const srcSet of [...sources.map((source) => source.srcSet), fallback]) {
+        expect(srcSet.split(", ").map((each) => each.split(" ")[1])).toEqual(
           POSTER_WIDTHS.map((width) => `${width}w`),
         );
       }

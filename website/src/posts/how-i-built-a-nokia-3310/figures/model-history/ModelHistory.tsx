@@ -49,11 +49,11 @@ const styles = stylex.create({
     paddingInline: 0,
     paddingBottom: "1.25rem",
   },
-  stage: { position: "relative", minHeight: 0, overflow: "hidden" },
-  // Each version's still: the stage's own first frame, until the stage has drawn that version.
-  // Height-led like the camera, so it lines up with the canvas and crops the same way.
+  stage: { position: "relative", isolation: "isolate", minHeight: 0, overflow: "hidden" },
+  // three's PerspectiveCamera fov is vertical, so the canvas frames by height; the poster crops the same way.
   poster: {
     position: "absolute",
+    zIndex: 1,
     inset: 0,
     display: "flex",
     justifyContent: "center",
@@ -76,7 +76,6 @@ const styles = stylex.create({
     width: "100%",
     height: "100%",
   },
-  // The inline few pixels, blurred, until the poster itself has loaded over them.
   placeholder: { filter: "blur(12px)", transform: "scale(1.05)" },
   viewport: { backgroundColor: color.paper },
   ruler: {
@@ -338,7 +337,7 @@ function ModelHistoryBody() {
               shown={index === at && shown !== each.id}
             />
           ))}
-          {shown !== version.id && stage !== "failed" && <Loader />}
+          {(stage === "loading" || stage === "ready") && shown !== version.id && <Loader />}
           {stage !== "waiting" && stage !== "failed" && (
             <StageBoundary onError={() => setStage("failed")}>
               <Suspense fallback={null}>
@@ -396,8 +395,8 @@ function ModelHistoryBody() {
   );
 }
 
-/** About the stage's width on screen: the frame's height, less the ruler and status, at 3:4. */
-const POSTER_SIZES = `calc((100svh - 13rem) * ${POSTER_ASPECT})`;
+const RULER_AND_STATUS = "13rem";
+const POSTER_SIZES = `calc((100svh - ${RULER_AND_STATUS}) * ${POSTER_ASPECT})`;
 
 function Poster({
   version,
@@ -408,21 +407,18 @@ function Poster({
   number: number;
   shown: boolean;
 }) {
-  const { sources, placeholder } = version.poster;
-  const fallback = sources.at(-1);
+  const { sources, fallback, placeholder } = version.poster;
   return (
     <div {...stylex.props(styles.poster, shown && styles.posterShown)}>
       <div {...stylex.props(styles.posterBox, styles.aspect(POSTER_ASPECT))}>
-        {placeholder !== "" && (
-          <img
-            {...stylex.props(styles.posterImage, styles.placeholder)}
-            src={placeholder}
-            alt=""
-            aria-hidden="true"
-          />
-        )}
+        <img
+          {...stylex.props(styles.posterImage, styles.placeholder)}
+          src={placeholder}
+          alt=""
+          aria-hidden="true"
+        />
         <picture>
-          {sources.slice(0, -1).map((source) => (
+          {sources.map((source) => (
             <source
               key={source.type}
               type={source.type}
@@ -432,7 +428,7 @@ function Poster({
           ))}
           <img
             {...stylex.props(styles.posterImage)}
-            srcSet={fallback?.srcSet}
+            srcSet={fallback}
             sizes={POSTER_SIZES}
             alt={`The 3D phone, version ${number}.`}
             decoding="async"

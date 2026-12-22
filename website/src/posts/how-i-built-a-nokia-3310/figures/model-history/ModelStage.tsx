@@ -6,12 +6,11 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { MODEL_VERSIONS, type ModelVersion } from "./model-history";
+import { VERSIONS, type Version } from "./versions";
 
 const styles = stylex.create({ canvas: { width: "100%", height: "100%" } });
 
 const DRACO = "/draco/";
-/** The stage's camera, which the posters share. */
 export const CAMERA = { position: [0, 0, 15], fov: 42 } as const;
 /** How tall the phone stands in the scene, as the stage frames it. */
 const PHONE_HEIGHT = 10;
@@ -42,7 +41,7 @@ export function Studio() {
 }
 
 /** One version's model, stood up to the stage's height and centred. */
-export function Model({ version }: { version: ModelVersion }) {
+export function Model({ version }: { version: Version }) {
   const { scene } = useGLTF(version.url, DRACO);
   // Each version is its own scene: a copy, so switching back never finds one another left moved.
   const model = useMemo(() => {
@@ -127,31 +126,38 @@ function Lean({ children }: { children: ReactNode }) {
 }
 
 /** Loads a version without showing it, and says when it's ready to swap in. */
-function Fetch({ version, onReady }: { version: ModelVersion; onReady: () => void }) {
+function Fetch({ version, onReady }: { version: Version; onReady: () => void }) {
   useGLTF(version.url, DRACO);
   useEffect(onReady, [onReady]);
   return null;
 }
 
+/** Calls `onDrawn` once a frame with its scene in has been drawn. */
+function Drawn({ onDrawn }: { onDrawn: () => void }) {
+  const called = useRef(false);
+  useFrame(() => {
+    if (called.current) return;
+    called.current = true;
+    requestAnimationFrame(onDrawn);
+  });
+  return null;
+}
+
 /** Fetches and decodes every version into the loader's cache, so the stage swaps rather than waits. */
 export function preloadModels(): void {
-  for (const each of MODEL_VERSIONS) useGLTF.preload(each.url, DRACO);
+  for (const each of VERSIONS) useGLTF.preload(each.url, DRACO);
 }
 
 export default function ModelStage({
   version,
   onReady,
 }: {
-  version: ModelVersion;
+  version: Version;
   /** The chosen version is on the stage. */
   onReady: (id: string) => void;
 }) {
   // What's on the stage: the last version that loaded, until the chosen one has.
-  const [shown, setShown] = useState<ModelVersion | null>(null);
-
-  useEffect(() => {
-    if (shown !== null) onReady(shown.id);
-  }, [shown, onReady]);
+  const [shown, setShown] = useState<Version | null>(null);
 
   return (
     <div {...stylex.props(styles.canvas)}>
@@ -164,6 +170,7 @@ export default function ModelStage({
             <Lean>
               <Model version={shown} />
             </Lean>
+            <Drawn onDrawn={() => onReady(shown.id)} />
           </group>
         )}
         {shown?.id !== version.id && (
