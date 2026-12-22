@@ -92,6 +92,12 @@ it("serves the Pages app, persists private status and keeps personal SMS out of 
       song: { value: { artist: "Test" } },
     });
     expect(data).not.toHaveProperty("rate");
+    expect(stats.headers.get("x-stale")).toBeNull();
+    expect(stats.headers.get("access-control-expose-headers")).toBe("x-stale");
+    // The cached result is on disk, so a restarted API serves it without asking the providers.
+    await stop();
+    await start();
+    expect(await (await request("/api/stats", { headers })).json()).toEqual(data);
     expect((await request("/api/status")).status).toBe(405);
     expect((await request("/api/contributions", { headers })).status).toBe(200);
     expect((await request("/api/admin/threads")).status).toBe(404);

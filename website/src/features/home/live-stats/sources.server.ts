@@ -18,8 +18,8 @@ const LISTENBRAINZ = "https://api.listenbrainz.org/1/user/lachie_h/";
 const GEOCODING = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST = "https://api.open-meteo.com/v1/forecast";
 
-async function json(url: string, request: typeof fetch): Promise<unknown> {
-  const response = await request(url, { signal: AbortSignal.timeout(4000) });
+async function json(url: string, request: typeof fetch, timeout = 4000): Promise<unknown> {
+  const response = await request(url, { signal: AbortSignal.timeout(timeout) });
   if (!response.ok) throw new Error(`Provider returned ${response.status}`);
   return response.json();
 }
@@ -29,7 +29,8 @@ async function listen(
   playing: boolean,
   request: typeof fetch,
 ): Promise<Song | undefined> {
-  const data = await json(LISTENBRAINZ + endpoint, request);
+  // ListenBrainz often takes 5-8 s to answer; the stats cache refreshes in the background.
+  const data = await json(LISTENBRAINZ + endpoint, request, 15_000);
   if (!isRecord(data) || !isRecord(data.payload) || !Array.isArray(data.payload.listens)) {
     throw new Error("Invalid ListenBrainz response");
   }
