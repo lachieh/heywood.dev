@@ -194,13 +194,7 @@ function ModelHistoryBody() {
       setStage("failed");
       return;
     }
-    // Every version downloads once the page settles, well before the reader scrolls to it.
-    // A failed fetch here resurfaces, and is reported, when the stage mounts.
-    const preload = () =>
-      void loadStage().then(
-        (stage) => stage.preloadModels(),
-        () => {},
-      );
+    const preload = () => void loadStage().then((stage) => stage.preloadModels());
     const idle =
       typeof requestIdleCallback === "function"
         ? requestIdleCallback(preload, { timeout: 2000 })
