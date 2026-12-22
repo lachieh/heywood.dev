@@ -433,7 +433,6 @@ function Poster({
             srcSet={fallback?.srcSet}
             sizes={POSTER_SIZES}
             alt={`The 3D phone, version ${number}.`}
-            loading="lazy"
             decoding="async"
           />
         </picture>
