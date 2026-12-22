@@ -30,7 +30,7 @@ async function listen(
   request: typeof fetch,
 ): Promise<Song | undefined> {
   // ListenBrainz often takes 5-8 s to answer; the stats cache refreshes in the background.
-  const data = await json(LISTENBRAINZ + endpoint, request, 15_000);
+  const data = await json(LISTENBRAINZ + endpoint, request, 30_000);
   if (!isRecord(data) || !isRecord(data.payload) || !Array.isArray(data.payload.listens)) {
     throw new Error("Invalid ListenBrainz response");
   }
