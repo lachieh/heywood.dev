@@ -2,6 +2,10 @@ import { allowedHeaders, observeRequest, observeJob } from "@heywood.dev/telemet
 import type { ExecutionContext, DurableObjectState } from "@cloudflare/workers-types";
 import { collectLiveStats } from "../src/features/home/live-stats/collect.server";
 import { statusIngest } from "../src/features/home/live-stats/ingest.server";
+import {
+  type CachedStats,
+  staleWhileRevalidate,
+} from "../src/features/home/live-stats/stats-cache.server";
 import type { Status } from "../src/features/home/live-stats/status";
 import { postSms } from "../src/features/phone/sms-handler";
 import { fetchContributionHistory } from "../src/posts/how-i-built-a-nokia-3310/contributions/github";
@@ -36,7 +40,10 @@ async function serve(request: Request, env: Env) {
   if (origin && origin !== site) return new Response(null, { status: 403 });
   if (path === "/api/sms" && origin !== site) return new Response(null, { status: 403 });
   const headers = new Headers({ "cache-control": "no-store", vary: "Origin" });
-  if (origin) headers.set("access-control-allow-origin", site);
+  if (origin) {
+    headers.set("access-control-allow-origin", site);
+    headers.set("access-control-expose-headers", "x-stale");
+  }
   if (request.method === "OPTIONS") {
     headers.set("access-control-allow-methods", method);
     // Pages deploys before this container, so a header the site starts sending must not block
@@ -74,9 +81,12 @@ async function serve(request: Request, env: Env) {
   return response;
 }
 
+type LiveStats = Awaited<ReturnType<typeof collectLiveStats>>;
+
 export class Portfolio {
   private readonly ctx: DurableObjectState;
   private readonly ingest: ReturnType<typeof statusIngest>;
+  private readonly stats: () => Promise<{ stats: LiveStats; stale: boolean }>;
   constructor(
     ctx: DurableObjectState,
     private readonly env: Env,
@@ -92,6 +102,17 @@ export class Portfolio {
           });
         },
       },
+    });
+    // Durable Object storage is SQLite in --data-dir, so the cache outlives restarts.
+    this.stats = staleWhileRevalidate<LiveStats>({
+      maxAge: 300_000,
+      read: () => ctx.storage.kv.get<CachedStats<LiveStats>>("stats"),
+      write: (entry) => ctx.storage.kv.put("stats", entry),
+      load: () =>
+        collectLiveStats({ read: async () => ctx.storage.kv.get<Status>("status") ?? null }, () =>
+          this.contributions(),
+        ),
+      waitUntil: (refresh) => ctx.waitUntil(refresh),
     });
   }
 
@@ -129,11 +150,8 @@ export class Portfolio {
       case "/api/sms":
         return postSms({ request });
       case "/api/stats": {
-        const stats = await collectLiveStats(
-          { read: async () => kv.get<Status>("status") ?? null },
-          () => this.contributions(),
-        );
-        return Response.json(stats);
+        const { stats, stale } = await this.stats();
+        return Response.json(stats, stale ? { headers: { "x-stale": "true" } } : undefined);
       }
       case "/api/contributions":
         try {
