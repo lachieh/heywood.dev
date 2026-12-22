@@ -24,7 +24,7 @@ describe("ModelHistory's versions", () => {
       ),
     ]);
     const posters = fileURLToPath(new URL("posters/", import.meta.url));
-    expect(readdirSync(posters).toSorted()).toEqual(expected.toSorted());
+    expect(readdirSync(posters).sort()).toEqual(expected.sort());
     for (const version of MODEL_VERSIONS) {
       const { sources, placeholder } = version.poster;
       expect(sources.map((source) => source.type)).toEqual(POSTER_FORMATS.map((f) => f.type));
