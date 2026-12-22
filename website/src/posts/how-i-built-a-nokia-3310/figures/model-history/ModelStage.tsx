@@ -131,6 +131,11 @@ function Fetch({ version, onReady }: { version: ModelVersion; onReady: () => voi
   return null;
 }
 
+/** Fetches and decodes every version into the loader's cache, so the stage swaps rather than waits. */
+export function preloadModels(): void {
+  for (const each of MODEL_VERSIONS) useGLTF.preload(each.url, DRACO);
+}
+
 export default function ModelStage({
   version,
   onReady,
@@ -141,13 +146,6 @@ export default function ModelStage({
 }) {
   // What's on the stage: the last version that loaded, until the chosen one has.
   const [shown, setShown] = useState<ModelVersion | null>(null);
-
-  // The rest load behind the first, so switching is a swap rather than a wait.
-  const started = shown !== null;
-  useEffect(() => {
-    if (!started) return;
-    for (const each of MODEL_VERSIONS) useGLTF.preload(each.url, DRACO);
-  }, [started]);
 
   useEffect(() => {
     if (shown !== null) onReady(shown.id);

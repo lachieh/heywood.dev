@@ -152,7 +152,8 @@ const styles = stylex.create({
   status: { minHeight: "1lh", color: color.ink2, fontSize: page.label, textAlign: "center" },
 });
 
-const ModelStage = lazy(() => import("./ModelStage"));
+const loadStage = () => import("./ModelStage");
+const ModelStage = lazy(loadStage);
 
 type Stage = "waiting" | "loading" | "ready" | "failed";
 
@@ -166,7 +167,8 @@ const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
  * The phone's 3D model, version by version, along a ruler. The figure pins to the window and
  * scrolling on down travels the ruler sideways under the "here" mark: the version at the mark is on
  * the stage. Choosing a version on the ruler scrolls to it. The phone leans towards the pointer
- * and against the device's tilt. The models load when the figure nears the screen.
+ * and against the device's tilt. The models download once the page is idle; the stage mounts when
+ * the figure nears the screen.
  */
 export function ModelHistory({ caption }: { caption: ReactNode }) {
   return (
@@ -192,6 +194,18 @@ function ModelHistoryBody() {
       setStage("failed");
       return;
     }
+    // Every version downloads once the page settles, well before the reader scrolls to it.
+    // A failed fetch here resurfaces, and is reported, when the stage mounts.
+    const preload = () =>
+      void loadStage().then(
+        (stage) => stage.preloadModels(),
+        () => {},
+      );
+    const idle =
+      typeof requestIdleCallback === "function"
+        ? requestIdleCallback(preload, { timeout: 2000 })
+        : undefined;
+    const timer = idle === undefined ? setTimeout(preload, 200) : undefined;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -202,7 +216,11 @@ function ModelHistoryBody() {
       { rootMargin: "100% 0px" },
     );
     observer.observe(travel);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (idle !== undefined) cancelIdleCallback(idle);
+      clearTimeout(timer);
+    };
   }, []);
 
   // Where the scroll is along the figure's run, from the first tick to the end marker.
