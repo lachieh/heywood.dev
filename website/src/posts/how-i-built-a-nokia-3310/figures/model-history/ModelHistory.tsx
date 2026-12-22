@@ -17,7 +17,8 @@ import {
 import { StageBoundary } from "@heywood.dev/browser-phone/StageBoundary";
 import { hasWebGL } from "../../../../features/phone/webgl";
 import { FullWidthViewport } from "@heywood.dev/ui/layout/FullWidthViewport";
-import { MODEL_VERSIONS } from "./model-history";
+import { MODEL_VERSIONS, type ModelVersion } from "./model-history";
+import { POSTER_ASPECT } from "./poster-sizes";
 import { Figure } from "@heywood.dev/ui/figures/Figure";
 
 const styles = stylex.create({
@@ -47,7 +48,35 @@ const styles = stylex.create({
     paddingInline: 0,
     paddingBottom: "1.25rem",
   },
-  stage: { minHeight: 0 },
+  stage: { position: "relative", minHeight: 0, overflow: "hidden" },
+  // Each version's still: the stage's own first frame, until the stage has drawn that version.
+  // Height-led like the camera, so it lines up with the canvas and crops the same way.
+  poster: {
+    position: "absolute",
+    inset: 0,
+    display: "flex",
+    justifyContent: "center",
+    visibility: "hidden",
+    pointerEvents: "none",
+  },
+  posterShown: { visibility: "visible" },
+  posterBox: {
+    position: "relative",
+    flexShrink: 0,
+    height: "100%",
+    overflow: "hidden",
+    backgroundColor: color.paper,
+  },
+  aspect: (ratio: number) => ({ aspectRatio: ratio }),
+  posterImage: {
+    position: "absolute",
+    inset: 0,
+    display: "block",
+    width: "100%",
+    height: "100%",
+  },
+  // The inline few pixels, blurred, until the poster itself has loaded over them.
+  placeholder: { filter: "blur(12px)", transform: "scale(1.05)" },
   viewport: { backgroundColor: color.paper },
   ruler: {
     position: "relative",
@@ -287,7 +316,7 @@ function ModelHistoryBody() {
 
   const status =
     stage === "failed"
-      ? "This browser can't draw the 3D phone."
+      ? "This browser can't draw the 3D phone, so these are stills."
       : shown === null
         ? "Loading the model…"
         : shown !== version.id
@@ -300,6 +329,14 @@ function ModelHistoryBody() {
     <div {...stylex.props(styles.travel, styles.intervals(INTERVALS))} ref={travelRef}>
       <div {...stylex.props(styles.frame)} ref={frameRef}>
         <div {...stylex.props(styles.stage)} aria-busy={shown !== version.id}>
+          {MODEL_VERSIONS.map((each, index) => (
+            <Poster
+              key={each.id}
+              version={each}
+              number={index + 1}
+              shown={index === at && shown !== each.id}
+            />
+          ))}
           {stage !== "waiting" && stage !== "failed" && (
             <StageBoundary onError={() => setStage("failed")}>
               <Suspense fallback={null}>
@@ -352,6 +389,54 @@ function ModelHistoryBody() {
         <p {...stylex.props(styles.status)} role="status">
           {status}
         </p>
+      </div>
+    </div>
+  );
+}
+
+/** About the stage's width on screen: the frame's height, less the ruler and status, at 3:4. */
+const POSTER_SIZES = `calc((100svh - 13rem) * ${POSTER_ASPECT})`;
+
+function Poster({
+  version,
+  number,
+  shown,
+}: {
+  version: ModelVersion;
+  number: number;
+  shown: boolean;
+}) {
+  const { sources, placeholder } = version.poster;
+  const fallback = sources.at(-1);
+  return (
+    <div {...stylex.props(styles.poster, shown && styles.posterShown)}>
+      <div {...stylex.props(styles.posterBox, styles.aspect(POSTER_ASPECT))}>
+        {placeholder !== "" && (
+          <img
+            {...stylex.props(styles.posterImage, styles.placeholder)}
+            src={placeholder}
+            alt=""
+            aria-hidden="true"
+          />
+        )}
+        <picture>
+          {sources.slice(0, -1).map((source) => (
+            <source
+              key={source.type}
+              type={source.type}
+              srcSet={source.srcSet}
+              sizes={POSTER_SIZES}
+            />
+          ))}
+          <img
+            {...stylex.props(styles.posterImage)}
+            srcSet={fallback?.srcSet}
+            sizes={POSTER_SIZES}
+            alt={`The 3D phone, version ${number}.`}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
       </div>
     </div>
   );

@@ -11,13 +11,15 @@ import { MODEL_VERSIONS, type ModelVersion } from "./model-history";
 const styles = stylex.create({ canvas: { width: "100%", height: "100%" } });
 
 const DRACO = "/draco/";
+/** The stage's camera, which the posters share. */
+export const CAMERA = { position: [0, 0, 15], fov: 42 } as const;
 /** How tall the phone stands in the scene, as the stage frames it. */
 const PHONE_HEIGHT = 10;
 
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The stage's studio: its environment for reflections, its three lights. */
-function Studio() {
+export function Studio() {
   const { gl, scene } = useThree();
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
@@ -40,7 +42,7 @@ function Studio() {
 }
 
 /** One version's model, stood up to the stage's height and centred. */
-function Model({ version }: { version: ModelVersion }) {
+export function Model({ version }: { version: ModelVersion }) {
   const { scene } = useGLTF(version.url, DRACO);
   // Each version is its own scene: a copy, so switching back never finds one another left moved.
   const model = useMemo(() => {
@@ -153,7 +155,7 @@ export default function ModelStage({
 
   return (
     <div {...stylex.props(styles.canvas)}>
-      <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 15], fov: 42 }}>
+      <Canvas dpr={[1, 2]} camera={CAMERA}>
         {shown !== null && (
           // Keyed: each version is a scene of its own (studio, turntable, model), not the last
           // one's parts changed.
