@@ -203,6 +203,14 @@ directory at `/data` writable by UID 1000, and a temporary filesystem at `/tmp`.
 Use Cloudflare Tunnel to route `api.heywood.dev` to port 8787. Check `/healthz`
 before promoting a release. Keep the Worker and object names stable across upgrades.
 
+The instance runs from the homelab repository. Its pin is the `tag` in
+`kubernetes/apps/productivity/heywood-api/templates/values.yaml`, written as
+`<commit SHA>@sha256:<digest>`. To roll out an API change, open a thread in the
+homelab project rather than editing the homelab checkout from here. That thread
+sets the pin to the merged commit's image, commits to homelab `main`, and checks
+`https://api.heywood.dev/healthz`. Then rerun the website Deploy run that waited
+for it.
+
 The SQLite Durable Object holds the status, rate window and contribution cache.
 `GET /api/stats` returns public readings. `GET /api/contributions` supplies the
 writing figure. `POST /api/sms` handles only Recruiter Rachel and Y2K Support.
