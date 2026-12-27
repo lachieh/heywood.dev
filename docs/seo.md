@@ -27,14 +27,34 @@ What search needs from this site, what holds it in place, and the last measureme
 | `noindex` on a public page                | none                              |
 | HTTP, `www`, trailing slash, unknown path | 301, 301, 308, 404                |
 
-Core Web Vitals and verified crawler traffic were not measured.
+Google has too little usage data for Core Web Vitals. Verified crawler traffic was not measured.
+
+## Google before this work
+
+From the Search Console property the heywood.net.au account already had.
+
+| Measure                                 | Value                                                                                           |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Indexed (report of 20 December 2026)    | 14 URLs, including both experiments and a stale `www.heywood.dev/`                              |
+| Not indexed: 404                        | 9: `api.heywood.dev` and route names such as `/_home/writing` that Google read from the scripts |
+| Not indexed: blocked by `robots.txt`    | 2: `inbox` and `seerr`, both private                                                            |
+| Not indexed: crawled, not indexed       | 1, URL not checked                                                                              |
+| Search, 17 November to 25 December 2026 | 6 clicks, 56 impressions, average position 13.4                                                 |
+| Top queries by impressions              | "nokia 3310 emulator" 12 (2 clicks), "lachlan heywood" 6, "heywood" 6                           |
 
 ## Consoles, 27 December 2026 (UTC)
 
-| Service               | Verified                                  | Sitemap | Discovered | Indexed | Priority pages | Waiting on                                 |
-| --------------------- | ----------------------------------------- | ------- | ---------- | ------- | -------------- | ------------------------------------------ |
-| Google Search Console | TXT record in DNS, owning account unknown | unknown | unknown    | unknown | unknown        | Lachlan to sign in with the owning account |
-| Bing Webmaster Tools  | unknown                                   | unknown | unknown    | unknown | unknown        | Lachlan to choose the account              |
-| IndexNow              | not set up                                | n/a     | n/a        | n/a     | n/a            | the consoles first                         |
+The hellotimber account owns the site in both consoles. The heywood.net.au account also keeps its
+Google property. Leave these DNS records in place, or access lapses: both `google-site-verification`
+TXT records, and the CNAME from `ce40ad2e5062604eab1e9243dcc5f57e` to `verify.bing.com`.
 
-Check production and the consoles 2 days, 2 weeks and 4 weeks after this deploys.
+| Service               | Verified   | Sitemap               | Discovered                            | Indexed | Priority pages | Waiting on                   |
+| --------------------- | ---------- | --------------------- | ------------------------------------- | ------- | -------------- | ---------------------------- |
+| Google Search Console | yes        | accepted              | 11, before the experiments were added | 14      | not inspected  | nothing                      |
+| Bing Webmaster Tools  | yes        | submitted, processing | unknown                               | unknown | not inspected  | Bing to process it           |
+| IndexNow              | not set up | n/a                   | n/a                                   | n/a     | n/a            | a decision on how to send it |
+
+Google's setting for generative AI in Search is "Include".
+
+Check production and the consoles 2 days, 2 weeks and 4 weeks after this deploys. Both sitemaps
+should then show 13 pages.
