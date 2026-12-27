@@ -7,6 +7,7 @@ export const GAME_2048 = {
   kind: "phone",
   id: "2048",
   label: "2048",
+  title: "Play 2048 on a Nokia 3310",
   route: "/games/2048",
   packageUrl,
   summary: "Slide and merge matching tiles to make a 2048 tile.",

@@ -32,6 +32,14 @@ jobs:
           grep -q 'come back later in the same browser' contact/chat.html
           grep -q 'https://heywood.dev/contact/chat' sitemap.xml
           grep -q 'https://heywood.dev/writing/' rss.xml
+          # Every page names a canonical URL the sitemap lists, and a share image that exists.
+          find . -name '*.html' ! -name 404.html | while read -r page; do
+            canonical="$(grep -o '<link rel="canonical" href="[^"]*"' "$page" | cut -d'"' -f4)"
+            image="$(grep -o 'property="og:image" content="[^"]*"' "$page" | cut -d'"' -f4)"
+            echo "$page $canonical $image"
+            grep -qF "<loc>$canonical</loc>" sitemap.xml
+            test -s "${image#https://heywood.dev/}"
+          done
           test ! -e experiments/scatman.html
           test ! -e experiments/scatman-chimera.html
           test ! -f _worker.js

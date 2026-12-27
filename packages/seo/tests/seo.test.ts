@@ -8,6 +8,7 @@ describe("metadata", () => {
       description: "Observations",
       url: "https://example.com/notes",
       siteName: "Notebook",
+      image: { url: "https://example.com/notes.png", width: 1200, height: 630, alt: "Notes" },
       published: "2026-01-01",
     });
     expect(tags).toContainEqual({ property: "article:published_time", content: "2026-01-01" });
@@ -20,6 +21,17 @@ describe("metadata", () => {
     expect(script.type).toBe("application/ld+json");
     expect(JSON.parse(script.children)).toEqual(data);
   });
+
+  it("keeps a closing script tag in a value from ending the script", () => {
+    const data = {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: "</script>",
+    } as const;
+    const { children } = jsonLd(data);
+    expect(children).not.toContain("</script>");
+    expect(JSON.parse(children)).toEqual(data);
+  });
 });
 
 describe("XML", () => {
@@ -27,7 +39,13 @@ describe("XML", () => {
   const escapedUrl = "https://example.com/?x=1&amp;y=2";
 
   it("escapes query parameters in sitemap locations", () => {
-    expect(renderSitemap([url])).toContain(`<loc>${escapedUrl}</loc>`);
+    expect(renderSitemap([{ url }])).toContain(`<loc>${escapedUrl}</loc>`);
+  });
+
+  it("dates only the sitemap entries whose last change is known", () => {
+    const xml = renderSitemap([{ url }, { url: "https://example.com/", lastmod: "2026-01-02" }]);
+    expect(xml.match(/<lastmod>/g)).toHaveLength(1);
+    expect(xml).toContain("<loc>https://example.com/</loc><lastmod>2026-01-02</lastmod>");
   });
 
   it("escapes RSS URLs and text and emits RFC 822 item dates", () => {

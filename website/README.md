@@ -51,7 +51,7 @@ src/
 │   ├── games/           game records and keyboard guides
 │   ├── experiments/     content, discovery, registry and mount host
 │   ├── phone/           firmware, handset, keypad, LCD, URL sync and SMS replies
-│   ├── seo/             site metadata, structured data and sitemap paths
+│   ├── seo/             page heads, structured data, sitemap and share images
 │   ├── writing/         content, posts, feed, reading layout and MDX build
 │   └── dev/             development-only tools and editorial MDX inspection
 └── posts/<slug>/        post.mdx, figures, data, images and models
@@ -76,6 +76,7 @@ A test sits beside the file it tests (`view.ts`, `view.test.ts`).
   `@heywood.dev/ui`. Tags a post doesn't import (`<Gallery>`, `<Screenshot>`, `<TLDR>`, links,
   headings) come from `src/features/writing/mdx-components.ts`.
 - **A new post:** a new folder under `src/posts/` with a `post.mdx`. Its folder name is its slug.
+  Then draw its share image with `vp run website#share-images` ([search baseline](../docs/seo.md)).
 - **An experiment:** add a marked workspace package from `../experiments/` to this app’s dependencies.
   The registry adds its page and handset entry. See [Experiments](../experiments/README.md).
 

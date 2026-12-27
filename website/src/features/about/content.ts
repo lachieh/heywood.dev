@@ -154,6 +154,7 @@ export const ABOUT = {
   kind: "page",
   id: "about",
   label: "About",
+  title: "About Lachlan Heywood",
   route: "/about",
   summary: "Engineering solutions to business problems with all the tools available.",
   description:

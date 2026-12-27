@@ -9,6 +9,7 @@
     "dev": "vp dev --port 3000",
     "generate-routes": "tsr generate",
     "posters": "node src/posts/how-i-built-a-nokia-3310/figures/model-history/render-posters.ts",
+    "share-images": "vp run @heywood.dev/nokia-doom#fetch && SHARE_IMAGES=write vp test run src/features/seo/build/share-images.test.ts",
     "build": "vp run @heywood.dev/nokia-doom#fetch && vp build",
     "build:pages": "vp run @heywood.dev/nokia-doom#fetch && VITE_API_ORIGIN=https://api.heywood.dev vp build",
     "preview": "vp preview",

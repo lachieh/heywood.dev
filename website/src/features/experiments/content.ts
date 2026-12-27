@@ -16,6 +16,7 @@ export const EXPERIMENTS = {
   kind: "page",
   id: "experiments",
   label: "Experiments",
+  title: "Experiments by Lachlan Heywood",
   route: "/experiments",
   summary: "Interactive experiments you can try in your browser.",
   description:

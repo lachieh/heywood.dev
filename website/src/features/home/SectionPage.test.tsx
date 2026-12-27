@@ -114,11 +114,11 @@ it.each([true, false])(
       keyboards: { doom: { key: { Control: "5", " ": "0", Tab: "*" } } },
       default: present ? ["/assets/doom.nokia-game-abc123.json"] : [],
     }));
-    const [{ GAMES }, { routeTree }, { SITEMAP_PATHS }, { sectionOfRoute, routeOfPhonePath }] =
+    const [{ GAMES }, { routeTree }, { PUBLIC_PAGES }, { sectionOfRoute, routeOfPhonePath }] =
       await Promise.all([
         import("../games/content"),
         import("../../routeTree.gen"),
-        import("../seo/sitemap-paths"),
+        import("../seo/public-pages"),
         import("../phone/routes"),
       ]);
 
@@ -141,7 +141,7 @@ it.each([true, false])(
       "/games/2048",
       ...(present ? ["/games/doom"] : []),
     ]);
-    expect(SITEMAP_PATHS.includes("/games/doom")).toBe(present);
+    expect(PUBLIC_PAGES.some(({ path }) => path === "/games/doom")).toBe(present);
     expect(sectionOfRoute("/games/doom")).toBe(present ? "doom" : undefined);
     expect(routeOfPhonePath("menu/games/doom")).toBe(present ? "/games/doom" : "/games");
 

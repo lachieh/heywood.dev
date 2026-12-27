@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { sitePath } from "../shell/links";
-import { ROUTED_SECTIONS } from "../sections/sections";
 import { WRITING } from "./content";
 import { postHead } from "../seo/site";
-import { SITEMAP_PATHS } from "../seo/sitemap-paths";
 import { renderFeed } from "./feed";
 import {
   parseFrontmatter,
@@ -167,12 +165,6 @@ describe("feed, sitemap and head", () => {
     expect(xml).not.toContain("lastBuildDate");
   });
 
-  it("lists every post in the sitemap after the sections", () => {
-    expect(SITEMAP_PATHS.slice(1 + ROUTED_SECTIONS.length)).toEqual(
-      POSTS.map((p) => `/writing/${p.slug}`),
-    );
-  });
-
   it("gives a post a canonical URL and an article's Open Graph", () => {
     const head = postHead(post);
     expect(head.links[0]).toEqual({
@@ -181,9 +173,11 @@ describe("feed, sitemap and head", () => {
     });
     expect(head.meta).toContainEqual({ property: "og:type", content: "article" });
     expect(head.meta).toContainEqual({ property: "article:published_time", content: "2026-11-03" });
-    expect(JSON.parse(head.scripts[0]!.children)).toMatchObject({
-      "@type": "BlogPosting",
-      datePublished: "2026-11-03",
-    });
+    expect(JSON.parse(head.scripts[0]!.children)["@graph"]).toContainEqual(
+      expect.objectContaining({
+        "@type": "BlogPosting",
+        datePublished: "2026-11-03",
+      }),
+    );
   });
 });
