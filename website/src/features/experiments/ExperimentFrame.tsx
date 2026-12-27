@@ -113,15 +113,15 @@ const styles = stylex.create({
     position: "absolute",
     inset: "0",
     display: "grid",
-    placeItems: "center",
-    marginTop: "0",
-    marginRight: "0",
-    marginBottom: "0",
-    marginLeft: "0",
-    color: instrument.text3,
-    fontFamily: instrumentFont.mono,
+    placeContent: "center",
+    justifyItems: "center",
+    gap: rhythm.two,
+    paddingInline: rhythm.two,
+    textAlign: "center",
     fontSize: typography.label,
   },
+  description: { margin: 0, maxWidth: "44ch", color: instrument.text2 },
+  status: { margin: 0, color: instrument.text3, fontFamily: instrumentFont.mono },
 });
 
 const HOME = { href: "/", back: false };
@@ -238,6 +238,18 @@ export function ExpFrame({
   );
 }
 
-export function ExperimentLoading({ children }: { children: ReactNode }) {
-  return <p {...stylex.props(instrumentStyles.element, styles.loading)}>{children}</p>;
+/** What the server sends for an experiment, whose own content only a browser can draw. */
+export function ExperimentLoading({
+  description,
+  children,
+}: {
+  description: string;
+  children: ReactNode;
+}) {
+  return (
+    <div {...stylex.props(instrumentStyles.element, styles.loading)}>
+      <p {...stylex.props(instrumentStyles.element, styles.description)}>{description}</p>
+      <p {...stylex.props(instrumentStyles.element, styles.status)}>{children}</p>
+    </div>
+  );
 }

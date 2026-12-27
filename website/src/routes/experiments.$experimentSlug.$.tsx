@@ -3,7 +3,7 @@ import { experiments, experimentPathMatches } from "../features/experiments/rout
 import { ExperimentMount } from "../features/experiments/ExperimentMount";
 import { experimentFontLinks } from "../features/experiments/font-links";
 import { phoneAssetLinks } from "../features/phone/asset-links";
-import { pageHead } from "../features/seo/site";
+import { experimentHead } from "../features/seo/site";
 
 export const Route = createFileRoute("/experiments/$experimentSlug/$")({
   loader: ({ params, location }) => {
@@ -17,10 +17,8 @@ export const Route = createFileRoute("/experiments/$experimentSlug/$")({
   head: ({ loaderData }) => {
     const definition = loaderData && experiments.get(loaderData.slug);
     if (!definition) return {};
-    return {
-      ...pageHead({ section: definition.title, description: definition.description }),
-      links: [...experimentFontLinks, ...phoneAssetLinks],
-    };
+    const head = experimentHead(loaderData.slug, definition);
+    return { ...head, links: [...head.links, ...experimentFontLinks, ...phoneAssetLinks] };
   },
   component: ExperimentRoute,
 });

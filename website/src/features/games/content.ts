@@ -12,6 +12,7 @@ export const GAMES = {
   kind: "games",
   id: "games",
   label: "Games",
+  title: "Nokia 3310 games",
   route: "/games",
   summary: "Games for the Nokia 3310.",
   description: "Play Nokia 3310 games on the portfolio phone.",

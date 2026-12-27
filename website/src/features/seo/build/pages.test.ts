@@ -2,14 +2,14 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vite-plus/test";
 import { experimentPages } from "../../experiments/build/discovery";
 import { experiments } from "../../experiments/route";
-import { SITEMAP_PATHS } from "../sitemap-paths";
+import { PUBLIC_PAGES } from "../public-pages";
 import { staticPages } from "./pages";
 
 const manifest = fileURLToPath(new URL("../../../../package.json", import.meta.url));
 const config = staticPages(experimentPages(manifest));
 
 it("crawls the catalogue, including all published posts and available games", () => {
-  for (const path of SITEMAP_PATHS) {
+  for (const { path } of PUBLIC_PAGES) {
     expect(config.prerender.filter({ path }), path).toBe(true);
   }
   for (const path of [

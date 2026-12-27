@@ -2,7 +2,7 @@
 // onto createFileRoute's options — it isn't otherwise in the TS program.
 import "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
-import { renderSiteSitemap } from "../features/seo/sitemap-paths";
+import { renderSiteSitemap } from "../features/seo/public-pages";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

@@ -93,7 +93,11 @@ export function ExperimentMount({
   const content = (
     <>
       <div ref={element} data-experiment-mount="" {...stylex.props(styles.mount)} />
-      {status === "loading" && <ExperimentLoading>Loading the experiment…</ExperimentLoading>}
+      {status === "loading" && (
+        <ExperimentLoading description={definition.description}>
+          Loading the experiment…
+        </ExperimentLoading>
+      )}
       {status === "failed" && <p role="alert">The experiment failed to load.</p>}
     </>
   );

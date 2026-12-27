@@ -14,6 +14,7 @@ export const CHAT = {
   kind: "phone",
   id: "chat",
   label: "Chat",
+  title: "Text Lachlan Heywood from a Nokia 3310",
   route: "/contact/chat",
   summary: "txt me! or maybe ur 2 boring?",
   description: "Text Lachlan Heywood, or a recruiter from 2000, from a working Nokia 3310.",
