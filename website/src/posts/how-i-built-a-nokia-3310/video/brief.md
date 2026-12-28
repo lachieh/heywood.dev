@@ -54,6 +54,4 @@ Made in this run: x-01, reel-01.
 
 - **Standing setup**: seat, background, framing and light (`series.md`).
 - **LCD title cards**: a renderer that draws a line of text on the 84×48 LCD in the phone font and exports it scaled up with hard pixel edges, for titles, beat cards and captions.
-- **Figure recording mode**: a way to record a figure alone at a fixed frame size (1080×1350, 1080×1920 top half). The figures take only a `caption`; their state (ManualVsGolden's wipe and screen, GoldenViewer's playback, ModelHistory's scroll position, RevealScrubber's timeline) is internal, so every `figure:` source is recorded by driving the page today.
-- **x-01, shot 3**: `new:` a diff overlay on ManualVsGolden that marks the pixels where the recreated and captured screens differ.
 - **M2 visual**: the Sorcerer's Apprentice stills are Disney's. Check the right to use them in a social video before putting them in one; the slate keeps reel-02 to a talking head so it does not depend on them.

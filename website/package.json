@@ -13,6 +13,7 @@
     "build": "vp run @heywood.dev/nokia-doom#fetch && vp build",
     "build:pages": "vp run @heywood.dev/nokia-doom#fetch && VITE_API_ORIGIN=https://api.heywood.dev vp build",
     "preview": "vp preview",
+    "record": "node src/features/recording/build/record.ts",
     "test": "vp test run"
   },
   "dependencies": {

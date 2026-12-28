@@ -12,15 +12,15 @@ The standby screen split down the middle, the version recreated from screenshots
 
 ## Shots
 
-Frame 1080×1350, 14 s, muted, 60 fps.
+Frame 1080×1350, 14 s, muted, 60 fps. "Recreated" and "Captured" label the two sides throughout.
 
-| t (s) | visual                                                        | source                                                                                                                                  | on-screen text                                   | motion                                         |
-| ----- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------- |
-| 0–2   | Standby, half recreated and half captured, differences marked | `new:` diff overlay on ManualVsGolden's Standby comparison, divider at 50 %                                                             | Every screen I recreated was off.                | hold                                           |
-| 2–6   | Standby, wiping from recreated to captured                    | `route:/writing/how-i-built-a-nokia-3310 → scroll to ManualVsGolden, Standby slide, focus slider, End, then ArrowLeft to Home over 4 s` | Recreated ← → Captured (the figure's own labels) | divider sweeps right to left                   |
-| 6–8   | Standby with differences marked                               | `new:` diff overlay, divider at 50 %                                                                                                    | Recreated from screenshots                       | marked pixels blink once                       |
-| 8–12  | Messages menu, wiping from recreated to captured              | `route:` same page, next slide ("Messages menu"), End, then ArrowLeft to Home over 4 s                                                  | vs. the original firmware                        | divider sweeps right to left                   |
-| 12–14 | Messages menu with differences marked                         | `new:` diff overlay, divider at 50 %                                                                                                    | Every screen I recreated was off.                | cut back to the first frame; the loop restarts |
+| t (s) | visual                                                        | source                                                                 | on-screen text                    | motion                                         |
+| ----- | ------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------- |
+| 0–2   | Standby, half recreated and half captured, differences marked | diff overlay on the Standby comparison, divider at 50 %                | Every screen I recreated was off. | hold                                           |
+| 2–6   | Standby, wiping from recreated to captured                    | `figure:ManualVsGolden` data, Standby, divider from 100 % to 0 %       | Recreated from screenshots        | divider sweeps right to left                   |
+| 6–8   | Standby with differences marked                               | diff overlay, divider at 50 %                                          | Recreated from screenshots        | marked pixels blink once                       |
+| 8–12  | Messages menu, wiping from recreated to captured              | `figure:ManualVsGolden` data, Messages menu, divider from 100 % to 0 % | vs. the original firmware         | divider sweeps right to left                   |
+| 12–14 | Messages menu with differences marked                         | diff overlay, divider at 50 %                                          | Every screen I recreated was off. | cut back to the first frame; the loop restarts |
 
 ## Post copy
 
@@ -36,8 +36,8 @@ Two Nokia 3310 screens, standby and the Messages menu. A divider wipes each one 
 
 ## Production
 
-| source                                    | status   | note                                                                                                                 |
-| ----------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
-| ManualVsGolden wipe, Standby and Messages | ready    | recorded by driving the page with the slider's keys; the figure has no fixed-size recording mode yet                 |
-| diff overlay                              | to build | the figure has the manual and captured pixels (`manual-vs-golden.ts`), but no view that marks the pixels that differ |
-| 1080×1350 frame around the figure         | to build | the figure recording mode in `brief.md`                                                                              |
+Built: [x-01-every-screen-was-off.tsx](x-01-every-screen-was-off.tsx). Record it with
+`mise exec -- vp run website#record how-i-built-a-nokia-3310/x-01-every-screen-was-off`.
+
+The clip draws the figure's own pixels (`manual-vs-golden.ts`). While the differences are marked, the
+pixels that match are darkened, because the signal colour alone is hard to see on the LCD's green.

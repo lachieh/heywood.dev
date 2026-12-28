@@ -30,7 +30,7 @@ Write `video/x-<NN>-<name>.md` with these sections:
 
    _source_ is one of:
    - `figure:<Component> {props}` for a figure from the post, with the props or state that put it on the right frame
-   - `route:<path> → <actions>` for a recording of a live page, with the keys or clicks to perform
+   - `route:<path> → <actions>` for a recording of a live page, with the keys or clicks to perform. The recorder films clips, not site pages, so mark these `to build`
    - `image:<file>` for an image from the post
    - `new:<description>` for a graphic that does not exist yet
 
@@ -38,6 +38,14 @@ Write `video/x-<NN>-<name>.md` with these sections:
 
 4. **Post copy**: the post text, at most 280 characters, which adds what the video leaves out instead of repeating it. Put the link to the post in a reply to the post, not in the post itself.
 5. **Alt text**: what the video shows, for someone who cannot see it.
-6. **Production**: each source in the shot table, marked `ready` (it exists and can be recorded as written) or `to build` (with what needs building). Copy each `to build` line into **To build** in `brief.md`.
+6. **Production**: each source in the shot table, marked `ready` (a clip can draw it from what the post has) or `to build` (with what needs building). Copy each `to build` line into **To build** in `brief.md`.
 
-Done when someone with only this file and the repo could record every shot without asking a question.
+Done when someone with only this file and the repo could build every shot without asking a question.
+
+## Clip
+
+Build the storyboard as `video/x-<NN>-<name>.tsx`, following "Video" in `website/README.md`. `x-01-every-screen-was-off.tsx` in `how-i-built-a-nokia-3310` is the worked example. Reuse the post's figures and their data, so a clip changes when the post does.
+
+Record it, then look at frames from the middle of every shot and the last frame, not only the first. Replace the storyboard's **Production** section with the record command, and correct any shot the clip draws differently.
+
+Done when the video matches the shot table, every text is inside the margin, and the last frame cuts cleanly to the first.
