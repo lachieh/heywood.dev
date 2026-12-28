@@ -26,7 +26,7 @@ Talking head, full frame.
 | Context  | ~10 s  | The specific moment: when, where, what he was doing                                                                       |
 | Tension  | ~15 s  | What went wrong or what didn't fit. The honest part                                                                       |
 | Takeaway | ~10 s  | The rule he took away, one sentence, also shown on the LCD                                                                |
-| Sign-off | 5 s    | The LCD shows `heywood.dev`; he says the series line with the 🤏 gesture                                                  |
+| Sign-off | 3 s    | The LCD shows `heywood.dev`; he says the series line with the 🤏 gesture                                                  |
 
 ### B. Show the thing (default: `demo`, `before-after`, `number`)
 
@@ -38,7 +38,7 @@ Format A with a rendered 3310 in the lower corner. The phone's LCD shows the hoo
 
 ## Series line
 
-Lachlan says this at every sign-off, word for word:
+Lachlan says this at every sign-off, word for word, in 3 s (faster than the 2.5 words a second used for the other beats):
 
 > I'm not artificial and I'm only a little bit intelligence 🤏, follow me
 

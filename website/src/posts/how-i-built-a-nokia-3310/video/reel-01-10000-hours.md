@@ -8,7 +8,7 @@
 
 ## Script
 
-103 words, 43 s. Each beat fits its slot at 2.5 words a second.
+103 words, 41 s. Each beat fits its slot at 2.5 words a second, except the sign-off, which Lachlan says in 3 s.
 
 | beat     | t (s) | spoken                                                                                                                                                                                   | on-screen text                         | visual / cut                                                                         |
 | -------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -16,7 +16,7 @@
 | Context  | 3–13  | I spent a good chunk of my time adjusting keymaps, setting up shortcuts, and memorizing syntax. I got good at my craft.                                                                  | captions                               | talking head                                                                         |
 | Tension  | 13–28 | Today I spend most of my time holding a single key on my ridiculous keyboard and yapping into a mic. So if I'm not writing the code, did I actually build anything? Who owns the output? | captions                               | 2 s insert of a finger holding the key, then punch in 10 % on "Who owns the output?" |
 | Takeaway | 28–38 | I didn't type every line. I guided the agents when they went off on tangents. I'm accountable for the result, and that's the ownership that matters.                                     | LCD card: `ACCOUNTABLE FOR THE RESULT` | talking head                                                                         |
-| Sign-off | 38–43 | I'm not artificial and I'm only a little bit intelligence 🤏, follow me                                                                                                                  | LCD card: `heywood.dev`                | talking head                                                                         |
+| Sign-off | 38–41 | I'm not artificial and I'm only a little bit intelligence 🤏, follow me                                                                                                                  | LCD card: `heywood.dev`                | talking head                                                                         |
 
 ## Caption
 
