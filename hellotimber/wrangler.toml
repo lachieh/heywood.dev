@@ -1,0 +1,8 @@
+name = "hellotimber-site"
+main = "worker.mjs"
+compatibility_date = "2026-06-01"
+workers_dev = false
+routes = [
+  { pattern = "hellotimber.com/*", zone_name = "hellotimber.com" },
+  { pattern = "www.hellotimber.com/*", zone_name = "hellotimber.com" },
+]
