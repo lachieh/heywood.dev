@@ -15,6 +15,7 @@ Everything a post's videos need lives beside it, in `website/src/posts/<slug>/vi
 video/
   brief.md                 source map and slate (step 2 and 3)
   x-<NN>-<name>.md         one storyboard per X post        (x.md)
+  x-<NN>-<name>.tsx        the clip that films it           (x.md)
   reel-<NN>-<name>.md      one script per Instagram reel    (instagram.md)
 ```
 

@@ -52,6 +52,7 @@ src/
 │   ├── experiments/     content, discovery, registry and mount host
 │   ├── phone/           firmware, handset, keypad, LCD, URL sync and SMS replies
 │   ├── seo/             page heads, structured data, sitemap and share images
+│   ├── recording/       films a post's video clips, one frame at a time
 │   ├── writing/         content, posts, feed, reading layout and MDX build
 │   └── dev/             development-only tools and editorial MDX inspection
 └── posts/<slug>/        post.mdx, figures, data, images and models
@@ -79,6 +80,8 @@ A test sits beside the file it tests (`view.ts`, `view.test.ts`).
   Then draw its share image with `vp run website#share-images` ([search baseline](../docs/seo.md)).
 - **An experiment:** add a marked workspace package from `../experiments/` to this app’s dependencies.
   The registry adds its page and handset entry. See [Experiments](../experiments/README.md).
+
+- **A video of a post:** `src/posts/<slug>/video/<name>.tsx`, beside its storyboard. See [Video](#video).
 
 ### Rules
 
@@ -167,6 +170,27 @@ export function Label({
 - **`app/global.css` stays the only stylesheet:** font files, the reset, `::selection`. The build
   appends StyleX's CSS to it in layers above the reset.
 - **Tests find elements by role, label or text,** never by class.
+
+## Video
+
+`mise exec -- vp run website#record <slug>/<name>` films a clip to
+`website/.data/recordings/<slug>/<name>.mp4`, with its first frame beside it as a PNG. The recordings
+are not committed. It needs `ffmpeg` on the PATH and starts its own server, so the one on port 3000
+can stay as it is. Run it without a name to list the clips.
+
+A clip is the default export of `src/posts/<slug>/video/<name>.tsx`: a `Clip`
+(`src/features/recording/clip.ts`) with a frame size, a length, a frame rate and a `Scene` that draws
+the frame at `t` seconds. The site never imports a clip.
+
+- **Time:** the page's clock moves one frame per screenshot. Timers, animation frames and CSS
+  animations all follow it, so a figure that plays itself is filmed without dropped frames.
+- **Data:** load it with a top-level `await`, so the first frame is complete.
+- **Autoplay:** a figure that plays when its LCD crosses the middle of the viewport needs that LCD
+  over the middle of the frame.
+- **Size:** two output pixels make one CSS pixel, so text of 48 output pixels is `24px`. An LCD drawn
+  420 × 288 CSS pixels keeps every phone pixel the same size.
+- **Errors:** an exception or a `console.error` in the page stops the recording.
+- **Sound:** clips are silent.
 
 ## Production
 
