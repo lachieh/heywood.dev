@@ -12,6 +12,7 @@ export const DOOM =
         kind: "phone",
         id: "doom",
         label: "DOOM",
+        title: "Play Doom on a Nokia 3310",
         route: "/games/doom",
         packageUrl,
         summary: "Play Doom’s shareware episode on the Nokia 3310.",

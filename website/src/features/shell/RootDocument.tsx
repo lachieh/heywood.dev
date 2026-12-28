@@ -5,12 +5,9 @@ import { ClientOnly, HeadContent, Scripts } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect } from "react";
 import { RETURN_VISIT_SCRIPT } from "../phone/return-visit";
 import { UnreadReply } from "../contact/chat/ChatMessages";
-import { personJsonLd } from "../seo/site";
 import { start } from "./analytics";
 import { color } from "@heywood.dev/ui/tokens/color.stylex";
 import { font } from "@heywood.dev/ui/tokens/font.stylex";
-
-const PERSON_JSON_LD = personJsonLd().children;
 
 const styles = stylex.create({
   html: {
@@ -55,7 +52,6 @@ export function RootDocument({ children }: { children: React.ReactNode }) {
     <html lang="en" suppressHydrationWarning {...stylex.props(styles.html)}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: RETURN_VISIT_SCRIPT }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: PERSON_JSON_LD }} />
         <HeadContent />
       </head>
       <body {...stylex.props(styles.body)}>

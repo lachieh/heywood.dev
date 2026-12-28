@@ -17,7 +17,9 @@ import {
 import { StageBoundary } from "@heywood.dev/browser-phone/StageBoundary";
 import { hasWebGL } from "../../../../features/phone/webgl";
 import { FullWidthViewport } from "@heywood.dev/ui/layout/FullWidthViewport";
-import { MODEL_VERSIONS } from "./model-history";
+import { MODEL_VERSIONS, type ModelVersion } from "./model-history";
+import { POSTER_ASPECT } from "./poster-sizes";
+import { Loader } from "./Loader";
 import { Figure } from "@heywood.dev/ui/figures/Figure";
 
 const styles = stylex.create({
@@ -47,7 +49,34 @@ const styles = stylex.create({
     paddingInline: 0,
     paddingBottom: "1.25rem",
   },
-  stage: { minHeight: 0 },
+  stage: { position: "relative", isolation: "isolate", minHeight: 0, overflow: "hidden" },
+  // three's PerspectiveCamera fov is vertical, so the canvas frames by height; the poster crops the same way.
+  poster: {
+    position: "absolute",
+    zIndex: 1,
+    inset: 0,
+    display: "flex",
+    justifyContent: "center",
+    visibility: "hidden",
+    pointerEvents: "none",
+  },
+  posterShown: { visibility: "visible" },
+  posterBox: {
+    position: "relative",
+    flexShrink: 0,
+    height: "100%",
+    overflow: "hidden",
+    backgroundColor: color.paper,
+  },
+  aspect: (ratio: number) => ({ aspectRatio: ratio }),
+  posterImage: {
+    position: "absolute",
+    inset: 0,
+    display: "block",
+    width: "100%",
+    height: "100%",
+  },
+  placeholder: { filter: "blur(12px)", transform: "scale(1.05)" },
   viewport: { backgroundColor: color.paper },
   ruler: {
     position: "relative",
@@ -152,7 +181,8 @@ const styles = stylex.create({
   status: { minHeight: "1lh", color: color.ink2, fontSize: page.label, textAlign: "center" },
 });
 
-const ModelStage = lazy(() => import("./ModelStage"));
+const loadStage = () => import("./ModelStage");
+const ModelStage = lazy(loadStage);
 
 type Stage = "waiting" | "loading" | "ready" | "failed";
 
@@ -166,7 +196,8 @@ const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
  * The phone's 3D model, version by version, along a ruler. The figure pins to the window and
  * scrolling on down travels the ruler sideways under the "here" mark: the version at the mark is on
  * the stage. Choosing a version on the ruler scrolls to it. The phone leans towards the pointer
- * and against the device's tilt. The models load when the figure nears the screen.
+ * and against the device's tilt. The models download once the page is idle; the stage mounts when
+ * the figure nears the screen.
  */
 export function ModelHistory({ caption }: { caption: ReactNode }) {
   return (
@@ -192,6 +223,12 @@ function ModelHistoryBody() {
       setStage("failed");
       return;
     }
+    const preload = () => void loadStage().then((stage) => stage.preloadModels());
+    const idle =
+      typeof requestIdleCallback === "function"
+        ? requestIdleCallback(preload, { timeout: 2000 })
+        : undefined;
+    const timer = idle === undefined ? setTimeout(preload, 200) : undefined;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -202,7 +239,11 @@ function ModelHistoryBody() {
       { rootMargin: "100% 0px" },
     );
     observer.observe(travel);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (idle !== undefined) cancelIdleCallback(idle);
+      clearTimeout(timer);
+    };
   }, []);
 
   // Where the scroll is along the figure's run, from the first tick to the end marker.
@@ -275,7 +316,7 @@ function ModelHistoryBody() {
 
   const status =
     stage === "failed"
-      ? "This browser can't draw the 3D phone."
+      ? "This browser can't draw the 3D phone, so these are stills."
       : shown === null
         ? "Loading the model…"
         : shown !== version.id
@@ -288,6 +329,15 @@ function ModelHistoryBody() {
     <div {...stylex.props(styles.travel, styles.intervals(INTERVALS))} ref={travelRef}>
       <div {...stylex.props(styles.frame)} ref={frameRef}>
         <div {...stylex.props(styles.stage)} aria-busy={shown !== version.id}>
+          {MODEL_VERSIONS.map((each, index) => (
+            <Poster
+              key={each.id}
+              version={each}
+              number={index + 1}
+              shown={index === at && shown !== each.id}
+            />
+          ))}
+          {(stage === "loading" || stage === "ready") && shown !== version.id && <Loader />}
           {stage !== "waiting" && stage !== "failed" && (
             <StageBoundary onError={() => setStage("failed")}>
               <Suspense fallback={null}>
@@ -340,6 +390,50 @@ function ModelHistoryBody() {
         <p {...stylex.props(styles.status)} role="status">
           {status}
         </p>
+      </div>
+    </div>
+  );
+}
+
+const RULER_AND_STATUS = "13rem";
+const POSTER_SIZES = `calc((100svh - ${RULER_AND_STATUS}) * ${POSTER_ASPECT})`;
+
+function Poster({
+  version,
+  number,
+  shown,
+}: {
+  version: ModelVersion;
+  number: number;
+  shown: boolean;
+}) {
+  const { sources, fallback, placeholder } = version.poster;
+  return (
+    <div {...stylex.props(styles.poster, shown && styles.posterShown)}>
+      <div {...stylex.props(styles.posterBox, styles.aspect(POSTER_ASPECT))}>
+        <img
+          {...stylex.props(styles.posterImage, styles.placeholder)}
+          src={placeholder}
+          alt=""
+          aria-hidden="true"
+        />
+        <picture>
+          {sources.map((source) => (
+            <source
+              key={source.type}
+              type={source.type}
+              srcSet={source.srcSet}
+              sizes={POSTER_SIZES}
+            />
+          ))}
+          <img
+            {...stylex.props(styles.posterImage)}
+            srcSet={fallback}
+            sizes={POSTER_SIZES}
+            alt={`The 3D phone, version ${number}.`}
+            decoding="async"
+          />
+        </picture>
       </div>
     </div>
   );

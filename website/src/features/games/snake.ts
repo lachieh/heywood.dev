@@ -6,6 +6,7 @@ export const SNAKE = {
   kind: "phone",
   id: "snake",
   label: "Snake",
+  title: "Play Snake II on a Nokia 3310",
   route: "/games/snake",
   summary: "Snake II, as it shipped on the 3310.",
   description: "Play Snake II on a working Nokia 3310.",

@@ -65,7 +65,7 @@ Standby and the carousel are at `/`. Old `/menu/...` URLs return 404 (D15).
 
 Each listed experiment opens at `/experiments/<slug>`.
 
-The sitemap lists the indexable section routes, then each published post.
+The sitemap lists the homepage, the section routes, each listed experiment, then each published post.
 
 **Content (D14).** Each section owns a typed record under `website/src/features/`.
 The schema is in `features/sections/section.ts`. Each record contains a name, a one-line summary, two to four spec rows for the spread, an `lcd`

@@ -7,6 +7,8 @@ inbox on its own deployment. Run the other APIs on the homelab at `api.heywood.d
       TanStack Start. Check static files, deep links and missing routes.
 - [x] Load live stats after hydration, keep the visible-page refresh, and use the separate
       API for GitHub history and fictional SMS. Preserve the local development server.
+      (Since 2026-12-21 the build also prerenders the API's readings as a fallback for when
+      the API is unreachable; see the website README.)
 - [x] Reuse the inbox workspace's versions of workerd, Workers types and esbuild in the
       website. Store authenticated Home Assistant updates in a SQLite Durable Object.
       Test origin handling, personal number exclusion, persistence and isolation.

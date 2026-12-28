@@ -51,7 +51,7 @@ src/
 │   ├── games/           game records and keyboard guides
 │   ├── experiments/     content, discovery, registry and mount host
 │   ├── phone/           firmware, handset, keypad, LCD, URL sync and SMS replies
-│   ├── seo/             site metadata, structured data and sitemap paths
+│   ├── seo/             page heads, structured data, sitemap and share images
 │   ├── writing/         content, posts, feed, reading layout and MDX build
 │   └── dev/             development-only tools and editorial MDX inspection
 └── posts/<slug>/        post.mdx, figures, data, images and models
@@ -76,6 +76,7 @@ A test sits beside the file it tests (`view.ts`, `view.test.ts`).
   `@heywood.dev/ui`. Tags a post doesn't import (`<Gallery>`, `<Screenshot>`, `<TLDR>`, links,
   headings) come from `src/features/writing/mdx-components.ts`.
 - **A new post:** a new folder under `src/posts/` with a `post.mdx`. Its folder name is its slug.
+  Then draw its share image with `vp run website#share-images` ([search baseline](../docs/seo.md)).
 - **An experiment:** add a marked workspace package from `../experiments/` to this app’s dependencies.
   The registry adds its page and handset entry. See [Experiments](../experiments/README.md).
 
@@ -172,8 +173,13 @@ export function Label({
 Run `mise exec -- vp run website#build:pages` from the workspace root. This fetches the
 Doom package, sets `VITE_API_ORIGIN=https://api.heywood.dev` and renders the public
 routes, RSS and sitemap. Upload only `website/.output/public` to Cloudflare Pages.
-The homepage loads current readings after hydration. The API and [inbox](../inbox/README.md)
-each allow browser requests from `https://heywood.dev`. Test those features there.
+The build prerenders the readings the API returns at build time, and builds without them if the
+API is unreachable. After hydration the homepage refreshes readings more than a minute old, then
+every minute while visible. If a refresh fails and the readings are more than 15 minutes old,
+the homepage shows when they were taken. The API
+and [inbox](../inbox/README.md) each allow browser requests from `https://heywood.dev`. The API
+accepts any header the site asks to send, so telemetry changes cannot block its requests. Test
+those features there.
 A preview domain can verify static rendering but cannot access private conversations.
 
 The [Portfolio workflow](../.github/workflows/portfolio.yml) produces the
@@ -182,8 +188,10 @@ only from CI: when the [CI workflow](../.github/workflows/ci.yml) passes on `mai
 [Deploy workflow](../.github/workflows/deploy.yml) uploads that commit's `heywood-pages`
 artifact to the `heywood-dev` Pages project. It reads the Pages token,
 `op://project-heywood.dev/cloudflare-pages-deploy/credential`, with the repository's
-`OP_SERVICE_ACCOUNT_TOKEN` secret. Do not deploy from a local machine. To redeploy a commit,
-rerun its Deploy run.
+`OP_SERVICE_ACCOUNT_TOKEN` secret. Before uploading, it checks that `api.heywood.dev` accepts
+any header the site asks to send. If the API rejects one, the deploy stops: roll out the API
+image from that commit, then rerun the Deploy run. An unreachable API only warns. Do not deploy from a local machine. To redeploy a
+commit, rerun its Deploy run.
 
 Vercel is no longer used (since 2026-12-12), so ignore any Vercel check on a pull request.
 The standard `website#build` and local development server still serve their own APIs.
@@ -195,6 +203,14 @@ digest. Stop the previous instance before attaching its volume. Mount a backed-u
 directory at `/data` writable by UID 1000, and a temporary filesystem at `/tmp`.
 Use Cloudflare Tunnel to route `api.heywood.dev` to port 8787. Check `/healthz`
 before promoting a release. Keep the Worker and object names stable across upgrades.
+
+The instance runs from the homelab repository. Its pin is the `tag` in
+`kubernetes/apps/productivity/heywood-api/templates/values.yaml`, written as
+`<commit SHA>@sha256:<digest>`. To roll out an API change, open a thread in the
+homelab project rather than editing the homelab checkout from here. That thread
+sets the pin to the merged commit's image, commits to homelab `main`, and checks
+`https://api.heywood.dev/healthz`. Then rerun the website Deploy run that waited
+for it.
 
 The SQLite Durable Object holds the status, rate window and contribution cache.
 `GET /api/stats` returns public readings. `GET /api/contributions` supplies the

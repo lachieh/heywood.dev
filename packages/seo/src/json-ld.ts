@@ -1,9 +1,10 @@
-import type { Thing, WithContext } from "schema-dts";
+import type { Graph, Thing, WithContext } from "schema-dts";
 import type { HeadScript } from "./head";
 
-export function jsonLd<T extends Thing>(value: WithContext<T>) {
+export function jsonLd<T extends Thing>(value: WithContext<T> | Graph) {
   return {
     type: "application/ld+json",
-    children: JSON.stringify(value),
+    // A "</script>" inside a value must not end the script.
+    children: JSON.stringify(value).replaceAll("<", "\\u003c"),
   } satisfies HeadScript;
 }

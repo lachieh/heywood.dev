@@ -354,6 +354,8 @@ knownGaps, timeoutsMs })` once and registers no other tests; it runs the goldens
 - **Authenticity is a requirement, not a vibe.** Behavior of the phone (menu order,
   key handling, timings, pixel layout) follows the authenticity spec referenced by
   `VISION.md`. When in doubt, do what a real Nokia 3310 does.
+- **An API change ships through the homelab project.** The API runs from an image pin in the
+  homelab repository. `website/README.md` ("Homelab API") says how a homelab thread rolls it out.
 - Do not add dependencies beyond what the plan specifies without flagging it.
 - Do not edit `website/src/routeTree.gen.ts` (generated) or `pnpm-lock.yaml` by hand.
 

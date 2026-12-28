@@ -23,6 +23,7 @@ export const CONTACT = {
   kind: "page",
   id: "contact",
   label: "Contact",
+  title: "Contact Lachlan Heywood",
   route: "/contact",
   summary: "GitHub, LinkedIn, Bluesky, X, Threads and Instagram, or a text from the phone.",
   description: "Reach Lachlan Heywood on GitHub, LinkedIn, Bluesky, X, Threads or Instagram.",

@@ -13,6 +13,7 @@ export const WRITING = {
   kind: "page",
   id: "writing",
   label: "Writing",
+  title: "Writing by Lachlan Heywood",
   route: "/writing",
   summary: "Technical writing on how things here are built.",
   description: "Technical writing by Lachlan Heywood, starting with how this Nokia 3310 was built.",

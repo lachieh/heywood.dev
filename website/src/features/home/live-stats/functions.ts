@@ -11,8 +11,17 @@ const localStats = createServerFn({ method: "GET" }).handler(() => {
 
 export type LiveStats = Awaited<ReturnType<typeof localStats>>;
 
-export function initialLiveStats() {
-  return apiOrigin() ? null : localStats();
+// A Pages build prerenders the readings the API has at build time, so the homepage keeps its
+// last known data while the API is unreachable. The browser refreshes them after hydration.
+export async function initialLiveStats(): Promise<LiveStats | null> {
+  if (!apiOrigin()) return localStats();
+  if (!import.meta.env.SSR) return null;
+  try {
+    return await getLiveStats(AbortSignal.timeout(10_000));
+  } catch (error) {
+    console.warn("Prerendering the homepage without live stats:", error);
+    return null;
+  }
 }
 
 function timestamp(value: unknown): value is string {
@@ -28,9 +37,9 @@ function reading<T>(
   if (value !== undefined) return { value, updatedAt: row.updatedAt };
 }
 
-export async function getLiveStats(): Promise<LiveStats> {
+export async function getLiveStats(signal?: AbortSignal): Promise<LiveStats> {
   if (!apiOrigin()) return localStats();
-  const data = await readApi("stats");
+  const data = await readApi("stats", signal);
   if (!isRecord(data) || !timestamp(data.readAt)) throw new Error("Invalid live stats");
   return {
     readAt: data.readAt,

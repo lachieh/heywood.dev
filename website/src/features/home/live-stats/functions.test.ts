@@ -6,10 +6,33 @@ vi.mock("./read.server", () => ({ readLiveStats: vi.fn() }));
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
-it("defers Pages readings to the API and skips unusable rows", async () => {
+it("prerenders the API's readings into a Pages build and builds without them when it is down", async () => {
   vi.stubEnv("VITE_API_ORIGIN", "https://api.heywood.dev");
+  vi.stubEnv("SSR", true);
+  const readAt = "2026-12-12T01:30:00.000Z";
+  const song = { value: { track: "Go", artist: "Q-Tip", playing: false }, updatedAt: readAt };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json({ readAt, song })),
+  );
+  expect(await initialLiveStats()).toEqual({ readAt, song });
+
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => {
+      throw new TypeError("fetch failed");
+    }),
+  );
+  expect(await initialLiveStats()).toBeNull();
+});
+
+it("defers Pages readings in the browser to the API and skips unusable rows", async () => {
+  vi.stubEnv("VITE_API_ORIGIN", "https://api.heywood.dev");
+  vi.stubEnv("SSR", false);
   const readAt = "2026-12-12T01:30:00.000Z";
   const battery = { value: { level: 82, charging: true }, updatedAt: readAt };
   const song = {

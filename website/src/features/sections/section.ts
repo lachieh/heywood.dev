@@ -61,6 +61,8 @@ interface SectionBase {
   readonly id: SectionId;
   /** The section's name: the carousel label, the contents link and the page heading. */
   readonly label: string;
+  /** What the page is called away from the site: its `<title>` and its share image. */
+  readonly title: string;
   readonly route: SectionRoute;
   /** One line under the name on the spread. */
   readonly summary: string;

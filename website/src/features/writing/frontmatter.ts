@@ -13,8 +13,17 @@ export interface PostMeta {
   readonly updated: string | undefined;
   /** One or two sentences: the index, the meta description and the feed. */
   readonly summary: string;
-  /** Left out of the index, the feed, the sitemap and the phone in production builds. */
+  /** Excluded from production builds, including the post's compiled MDX and assets. */
   readonly draft: boolean;
+}
+
+/** `/src/posts/how-i-built/post.mdx` → `how-i-built`: a post's folder is its slug. */
+export function slugOfFile(file: string): string {
+  const slug = file.split("/").at(-2) ?? "";
+  if (!file.endsWith("/post.mdx") || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
+    throw new Error(`${file}: a post is \`post.mdx\` in a folder named by its lower-case slug.`);
+  }
+  return slug;
 }
 
 /** The frontmatter block and the body after it; the block is empty without one. */

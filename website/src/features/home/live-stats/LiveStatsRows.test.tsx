@@ -43,11 +43,15 @@ afterEach(() => {
 });
 
 function Rows({ initial = publicRows }: { initial?: LiveStats | null }) {
-  const stats = useLiveStats(initial);
-  return <SpecSheet label="Specifications">{stats && <LiveStatsRows stats={stats} />}</SpecSheet>;
+  const { stats, stale } = useLiveStats(initial);
+  return (
+    <SpecSheet label="Specifications">
+      {stats && <LiveStatsRows stats={stats} stale={stale} />}
+    </SpecSheet>
+  );
 }
 
-it("leaves live readings out of prerendered HTML and requests them on hydration", async () => {
+it("requests readings on hydration when the page was rendered without them", async () => {
   vi.spyOn(document, "hidden", "get").mockReturnValue(false);
   refresh.mockResolvedValue(fullRows);
   const view = <Rows initial={null} />;
@@ -137,8 +141,51 @@ it("server-renders the read time with a cached time zone and hydrates before tic
   }
 });
 
+it("refreshes an old prerendered snapshot on hydration without dating it when the refresh succeeds", async () => {
+  vi.setSystemTime(new Date("2026-12-14T01:30:00.000Z"));
+  vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+  refresh.mockResolvedValue({
+    ...fullRows,
+    readAt: "2026-12-14T01:30:00.000Z",
+    battery: { value: { level: 60, charging: false }, updatedAt },
+  });
+  const view = <Rows initial={fullRows} />;
+  const container = document.createElement("div");
+  container.innerHTML = renderToString(view);
+  expect(container.textContent).toContain("82% · Charging");
+  document.body.append(container);
+  try {
+    await act(async () => {
+      render(view, { container, hydrate: true });
+    });
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(screen.getByText("60% · Not charging")).toBeDefined();
+    expect(screen.queryByText("Last updated")).toBeNull();
+  } finally {
+    container.remove();
+  }
+});
+
+it("keeps an old snapshot when the API is unreachable and says when it was read", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-14T01:30:00.000Z"));
+  vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+  refresh.mockRejectedValue(new Error("offline"));
+  await act(async () => {
+    render(<Rows initial={fullRows} />);
+  });
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(screen.getByText("82% · Charging")).toBeDefined();
+  expect(screen.getByText("Last updated")).toBeDefined();
+
+  refresh.mockResolvedValue({ ...fullRows, readAt: new Date().toISOString() });
+  await act(() => vi.advanceTimersByTimeAsync(60_000));
+  expect(screen.queryByText("Last updated")).toBeNull();
+});
+
 it("sets the homepage phone's battery bars from the server's reading and each refresh, never without one", async () => {
   vi.useFakeTimers();
+  vi.setSystemTime(new Date(updatedAt));
   vi.spyOn(document, "hidden", "get").mockReturnValue(false);
   function Phone({ initial }: { initial: LiveStats }) {
     useLiveStats(initial);

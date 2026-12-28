@@ -23,7 +23,14 @@ function LocalTime({ timeZone, initialTime }: { timeZone: string; initialTime: s
   return <time dateTime={now}>{display}</time>;
 }
 
-export function LiveStatsRows({ stats }: { stats: LiveStats }) {
+const updated = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+export function LiveStatsRows({ stats, stale = false }: { stats: LiveStats; stale?: boolean }) {
   const { readAt, place, timeZone, weather, battery, song, contributions } = stats;
   return (
     <>
@@ -50,6 +57,11 @@ export function LiveStatsRows({ stats }: { stats: LiveStats }) {
       )}
       {contributions && (
         <Spec term="GitHub contributions">{number.format(contributions.value)}</Spec>
+      )}
+      {stale && (
+        <Spec term="Last updated">
+          <time dateTime={readAt}>{updated.format(new Date(readAt))}</time>
+        </Spec>
       )}
     </>
   );
