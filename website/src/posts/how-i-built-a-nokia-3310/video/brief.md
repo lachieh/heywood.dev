@@ -14,7 +14,7 @@ Post: `/writing/how-i-built-a-nokia-3310`
 | M2  | story        | The crisis of control         | "I set an agent to start writing stories for it autonomously. It wasn't _good_, but it worked." / "You can offload tasks. You cannot offload critical thinking."                | Sorcerer's Apprentice stills (see To build) | You can offload tasks. You can't offload critical thinking.                           |
 | M3  | claim        | The crisis of control         | "letting them take over either mode entirely is where cognitive offloading gives way to cognitive surrender."                                                                   | none                                        | There's a line between offloading your thinking and surrendering it.                  |
 | M4  | story        | The indestructible Nokia 3310 | "I tried translating the screenshots into data by typing out crude ASCII art examples for each one I could find. This was an absolute timesuck. Do not recommend."              | `figure:ReferenceGrid`                      | I typed out phone screens as ASCII art by hand. Do not recommend.                     |
-| M5  | before-after | The indestructible Nokia 3310 | "we ended up with more than 3,000 captures. I compared my hand-drawn screens with the relevant captures. Every single one I drew was off."                                      | `figure:ManualVsGolden`                     | I hand-drew the phone's screens. Every single one was off.                            |
+| M5  | before-after | The indestructible Nokia 3310 | "we ended up with more than 3,000 captures. I compared my hand-drawn screens with the relevant captures. Every single one I drew was off."                                      | `figure:ManualVsGolden`                     | I recreated the phone's screens from screenshots. Every single one was off.           |
 | M6  | demo         | The indestructible Nokia 3310 | "I directed a swarm of agents at the original firmware… After about two hours I had a set of golden captures"                                                                   | `figure:GoldenViewer`                       | Agents recorded the original firmware for about two hours. We got 3,000+ captures.    |
 | M7  | before-after | I'm just a T9 dirtbag, baby   | The two `KeyReplay` key strings: multi-tap "Hello world" is 26 presses, T9 is 11.                                                                                               | `figure:KeyReplay` ×2                       | "Hello world" on a 3310: 26 presses, or 11.                                           |
 | M8  | turn         | I'm just a T9 dirtbag, baby   | "If I had let Opus cook, it would have generated a full-fledged predictive text engine with nine different languages… Unnecessary complexity is just slop of a different kind." | none                                        | Unnecessary complexity is just slop of a different kind.                              |
@@ -33,7 +33,7 @@ No moment taken from "A note on faith": the post says Lachlan doesn't typically 
 
 | id      | platform  | working title                | moments  | hook                                                                               |
 | ------- | --------- | ---------------------------- | -------- | ---------------------------------------------------------------------------------- |
-| x-01    | X         | Every screen was off         | M5       | I hand-drew the phone's screens. Every single one was off.                         |
+| x-01    | X         | Every screen was off         | M5       | I recreated the phone's screens from screenshots. Every single one was off.        |
 | x-02    | X         | 26 presses or 11             | M7       | "Hello world" on a 3310: 26 presses, or 11.                                        |
 | x-03    | X         | The hockey stick             | M1       | My GitHub contributions since 2012. Then January 2026.                             |
 | x-04    | X         | Build a jig                  | M12      | When the model can't get it right, have it build you a jig.                        |
@@ -43,7 +43,7 @@ No moment taken from "A note on faith": the post says Lachlan doesn't typically 
 | reel-01 | Instagram | 10,000 hours (A)             | M14, M15 | I put my 10,000 hours in. Now I hold one key and talk.                             |
 | reel-02 | Instagram | Offload, don't surrender (A) | M2, M3   | You can offload tasks. You can't offload critical thinking.                        |
 | reel-03 | Instagram | Slop of a different kind (A) | M8       | Unnecessary complexity is just slop of a different kind.                           |
-| reel-04 | Instagram | Every screen was off (B)     | M4, M5   | I hand-drew the phone's screens. Every single one was off.                         |
+| reel-04 | Instagram | Every screen was off (B)     | M4, M5   | I recreated the phone's screens from screenshots. Every single one was off.        |
 | reel-05 | Instagram | Just do something (A)        | M9, M10  | The fix for a blank canvas: just do something.                                     |
 | reel-06 | Instagram | What I decide next (A)       | M16      | Imposter syndrome isn't the problem. What you decide next is.                      |
 | reel-07 | Instagram | Launch a website (A)         | M13      | "Launching a website" used to mean hoping the connection stayed up.                |
@@ -52,7 +52,6 @@ Made in this run: x-01, reel-01.
 
 ## To build
 
-- **Series line**: the words Lachlan says at every sign-off (`series.md`).
 - **Standing setup**: seat, background, framing and light (`series.md`).
 - **LCD title cards**: a renderer that draws a line of text on the 84×48 LCD in the phone font and exports it scaled up with hard pixel edges, for titles, beat cards and captions.
 - **Figure recording mode**: a way to record a figure alone at a fixed frame size (1080×1350, 1080×1920 top half). The figures take only a `caption`; their state (ManualVsGolden's wipe and screen, GoldenViewer's playback, ModelHistory's scroll position, RevealScrubber's timeline) is internal, so every `figure:` source is recorded by driving the page today.

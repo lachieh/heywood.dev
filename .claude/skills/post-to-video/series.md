@@ -10,7 +10,7 @@ This file defines the series. Lachlan owns it: when he changes the format, he ch
 
 ## Voice
 
-Lachlan talking to one engineer he respects: direct, first person and specific, with dry humour where the post has it. He says what happened and what he took from it. Every episode ends on one sentence the viewer could repeat.
+Lachlan talking to one engineer he respects: direct, first person and specific, with dry humour where the post has it. He says what happened and what he took from it. Every takeaway is one sentence the viewer could repeat.
 
 ## Formats
 
@@ -26,7 +26,7 @@ Talking head, full frame.
 | Context  | ~10 s  | The specific moment: when, where, what he was doing                                                                       |
 | Tension  | ~15 s  | What went wrong or what didn't fit. The honest part                                                                       |
 | Takeaway | ~10 s  | The rule he took away, one sentence, also shown on the LCD                                                                |
-| Sign-off | 2 s    | The LCD shows `heywood.dev`; he says the series line                                                                      |
+| Sign-off | 5 s    | The LCD shows `heywood.dev`; he says the series line with the 🤏 gesture                                                  |
 
 ### B. Show the thing (default: `demo`, `before-after`, `number`)
 
@@ -38,4 +38,8 @@ Format A with a rendered 3310 in the lower corner. The phone's LCD shows the hoo
 
 ## Series line
 
-The words Lachlan says at every sign-off: _not chosen yet_. Until Lachlan chooses one, scripts end on the takeaway and the `heywood.dev` card, and `brief.md` lists the missing series line under **To build**.
+Lachlan says this at every sign-off, word for word:
+
+> I'm not artificial and I'm only a little bit intelligence 🤏, follow me
+
+"A little bit intelligence" is the joke, so scripts and captions keep it as written. The 🤏 is a pinch gesture he makes to camera on "a little bit".

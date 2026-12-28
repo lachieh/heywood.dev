@@ -8,7 +8,7 @@ M5, from "The indestructible Nokia 3310":
 
 ## First frame
 
-The standby screen split down the middle, the version recreated from screenshots on the left and the firmware's capture on the right, with every pixel that differs marked in the site's signal colour, under the line "Every screen I drew was off."
+The standby screen split down the middle, the version recreated from screenshots on the left and the firmware's capture on the right, with every pixel that differs marked in the site's signal colour, under the line "Every screen I recreated was off."
 
 ## Shots
 
@@ -16,15 +16,15 @@ Frame 1080×1350, 14 s, muted, 60 fps.
 
 | t (s) | visual                                                        | source                                                                                                                                  | on-screen text                                   | motion                                         |
 | ----- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------- |
-| 0–2   | Standby, half recreated and half captured, differences marked | `new:` diff overlay on ManualVsGolden's Standby comparison, divider at 50 %                                                             | Every screen I drew was off.                     | hold                                           |
+| 0–2   | Standby, half recreated and half captured, differences marked | `new:` diff overlay on ManualVsGolden's Standby comparison, divider at 50 %                                                             | Every screen I recreated was off.                | hold                                           |
 | 2–6   | Standby, wiping from recreated to captured                    | `route:/writing/how-i-built-a-nokia-3310 → scroll to ManualVsGolden, Standby slide, focus slider, End, then ArrowLeft to Home over 4 s` | Recreated ← → Captured (the figure's own labels) | divider sweeps right to left                   |
 | 6–8   | Standby with differences marked                               | `new:` diff overlay, divider at 50 %                                                                                                    | Recreated from screenshots                       | marked pixels blink once                       |
 | 8–12  | Messages menu, wiping from recreated to captured              | `route:` same page, next slide ("Messages menu"), End, then ArrowLeft to Home over 4 s                                                  | vs. the original firmware                        | divider sweeps right to left                   |
-| 12–14 | Messages menu with differences marked                         | `new:` diff overlay, divider at 50 %                                                                                                    | Every screen I drew was off.                     | cut back to the first frame; the loop restarts |
+| 12–14 | Messages menu with differences marked                         | `new:` diff overlay, divider at 50 %                                                                                                    | Every screen I recreated was off.                | cut back to the first frame; the loop restarts |
 
 ## Post copy
 
-I recreated the Nokia 3310's screens by hand from screenshots. Then I found a dump of the original firmware and ran it in an emulator to see what the phone really drew.
+I recreated the Nokia 3310's screens from screenshots. Then I found a dump of the original firmware and ran it in an emulator to see what the phone really drew.
 
 Every single one of mine was off.
 
