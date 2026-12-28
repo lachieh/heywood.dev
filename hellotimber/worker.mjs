@@ -6,7 +6,7 @@ const pages = new Map([
       title: "Hellotimber, LLC",
       content: `<h1>Hellotimber, LLC</h1>
       <p class="lead">We build developer tools and applications for the web and mobile devices.</p>
-      <p>Hellotimber, LLC is a software engineering studio founded by Lachlan Heywood in Marietta, Georgia, United States.</p>
+      <p>Hellotimber, LLC is a software engineering studio based in the United States.</p>
       <h2>Contact</h2><p>${email}</p>`,
     },
   ],
